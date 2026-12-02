@@ -20,6 +20,7 @@ desktop.ini
 !.env.example
 !.env.*.example
 *.key
+GUIA_DESPLIEGUE_AWS_EC2.md
 
 # Logs
 logs/
