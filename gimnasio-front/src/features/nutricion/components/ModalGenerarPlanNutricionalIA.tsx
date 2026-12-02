@@ -304,13 +304,13 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                 justifyContent: 'center',
               }}
             >
-              <Sparkles size={18} color="#FCA5A5" />
+              <Sparkles size={18} color="#FFFFFF" />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, letterSpacing: '0.01em' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, letterSpacing: '0.01em', color: '#FFFFFF' }}>
                 Prescripción Nutricional Inteligente (Gemini 2.5 Flash)
               </h3>
-              <p style={{ margin: 0, fontSize: '0.75rem', color: '#FCA5A5' }}>
+              <p style={{ margin: 0, fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.85)' }}>
                 Cálculo energético clínico y diseño de menú con insumos locales accesibles
               </p>
             </div>
@@ -320,7 +320,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#E2E8F0',
+              color: '#FFFFFF',
               cursor: 'pointer',
               padding: '0.25rem',
               display: 'flex',
@@ -424,7 +424,8 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       <span
                         style={{
                           fontSize: '0.68rem',
-                          background: '#DBEAFE',
+                          background: 'var(--color-primary)',
+                          color: '#FFFFFF',
                           padding: '0.15rem 0.5rem',
                           borderRadius: '2px',
                           textTransform: 'uppercase',
@@ -446,6 +447,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                         border: '1px solid var(--color-border-strong)',
                         fontSize: '0.85rem',
                         backgroundColor: 'var(--color-surface)',
+                        color: 'var(--color-text-primary)',
                         outline: 'none',
                       }}
                     >
@@ -470,7 +472,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       max={90}
                       value={edad}
                       onChange={(e) => setEdad(Number(e.target.value))}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     />
                   </div>
 
@@ -481,7 +483,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     <select
                       value={sexo}
                       onChange={(e) => setSexo(e.target.value as any)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     >
                       <option value="masculino">Masculino</option>
                       <option value="femenino">Femenino</option>
@@ -499,7 +501,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       max={220}
                       value={pesoKg}
                       onChange={(e) => setPesoKg(Number(e.target.value))}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     />
                   </div>
 
@@ -513,7 +515,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       max={230}
                       value={alturaCm}
                       onChange={(e) => setAlturaCm(Number(e.target.value))}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     />
                   </div>
                 </div>
@@ -549,7 +551,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     <select
                       value={nivelActividad}
                       onChange={(e) => setNivelActividad(e.target.value)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     >
                       <option value="sedentario">Sedentario (Trabajo de escritorio / Poco ejercicio)</option>
                       <option value="ligero">Ligero (1-3 días de entrenamiento/sem)</option>
@@ -566,7 +568,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     <select
                       value={objetivo}
                       onChange={(e) => setObjetivo(e.target.value)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     >
                       <option value="aumento_masa_muscular">Aumento de Masa Muscular (Superávit controlado)</option>
                       <option value="perdida_grasa">Pérdida de Grasa (Déficit calórico moderado)</option>
@@ -584,7 +586,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     <select
                       value={comidasAlDia}
                       onChange={(e) => setComidasAlDia(Number(e.target.value))}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     >
                       <option value={3}>3 Comidas (Desayuno, Almuerzo, Cena)</option>
                       <option value={4}>4 Comidas (Desayuno, Almuerzo, Merienda, Cena)</option>
@@ -599,7 +601,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     <select
                       value={presupuesto}
                       onChange={(e) => setPresupuesto(e.target.value)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     >
                       <option value="economico">Económico (Canasta básica accesible: huevos, pollo, avena, arroz, plátano)</option>
                       <option value="estandar">Estándar (Variedad balanceada de carnes y suplementos)</option>
@@ -640,7 +642,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       placeholder="Ej: sin_lactosa, celiaco, vegetariano"
                       value={restriccionesTexto}
                       onChange={(e) => setRestriccionesTexto(e.target.value)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     />
                   </div>
 
@@ -652,7 +654,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                       placeholder="Ej: pescado, brocoli, cebolla"
                       value={alimentosEvitar}
                       onChange={(e) => setAlimentosEvitar(e.target.value)}
-                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem' }}
+                      style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                     />
                   </div>
                 </div>
@@ -666,7 +668,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                     placeholder="Ej: Estudiante con entrenamiento a las 06:00 AM, necesita desayuno ligero previo."
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
-                    style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', resize: 'none' }}
+                    style={{ width: '100%', padding: '0.4rem 0.5rem', borderRadius: '4px', border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', resize: 'none', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)' }}
                   />
                 </div>
               </div>
@@ -755,9 +757,9 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                 <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border-strong)', borderRadius: '4px', padding: '0.85rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
                     <span style={{ fontSize: '0.70rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Carbohidratos</span>
-                    <Apple size={16} color="#16A34A" />
+                    <Apple size={16} color="var(--color-success-text)" />
                   </div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#16A34A' }}>
+                  <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--color-success-text)' }}>
                     {resultado.macronutrientes_totales.carbohidratos_g} <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>g</span>
                   </div>
                   <div style={{ fontSize: '0.70rem', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
@@ -864,7 +866,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                             <span style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
                               P: {comida.proteinas_g}g | C: {comida.carbohidratos_g}g | G: {comida.grasas_g}g
                             </span>
-                            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                            {isExpanded ? <ChevronUp size={16} color="var(--color-text-muted)" /> : <ChevronDown size={16} color="var(--color-text-muted)" />}
                           </div>
                         </div>
 
@@ -891,7 +893,7 @@ export const ModalGenerarPlanNutricionalIA: React.FC<ModalGenerarPlanNutricional
                             </div>
 
                             {comida.sustitutos_accesibles && comida.sustitutos_accesibles.length > 0 && (
-                              <div style={{ background: '#FFFBEB', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid #FDE68A' }}>
+                              <div style={{ background: 'var(--color-warning-bg)', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid rgba(217, 119, 6, 0.35)' }}>
                                 <strong style={{ color: 'var(--color-warning-text)', fontSize: '0.75rem' }}>
                                   Sustitutos Económicos Sugeridos:
                                 </strong>

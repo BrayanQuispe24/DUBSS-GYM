@@ -24,7 +24,11 @@ export interface EjercicioImagen {
 
 export const resolveExerciseImageUrl = (url?: string): string => {
   if (!url) return '';
-  return url.replace(/^https?:\/\/localhost(:\d+)?/i, '');
+  const cleaned = url.trim().replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, '');
+  if (/^https?:\/\//i.test(cleaned) || cleaned.startsWith('data:') || cleaned.startsWith('blob:')) {
+    return cleaned;
+  }
+  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
 };
 
 export interface Ejercicio {

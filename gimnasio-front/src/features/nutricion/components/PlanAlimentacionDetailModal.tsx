@@ -84,9 +84,9 @@ const renderDetalleObservacion = (obs?: string) => {
           const header = trimmed.startsWith('Preparación Rápida:') ? 'Preparación Rápida:' : 'Preparación:';
           const content = trimmed.replace(header, '').trim();
           return (
-            <div key={i} style={{ background: 'var(--color-success-bg)', border: '1px solid #BBF7D0', borderRadius: '4px', padding: '0.55rem 0.75rem' }}>
+            <div key={i} style={{ background: 'var(--color-success-bg)', border: '1px solid rgba(22, 163, 74, 0.35)', borderRadius: '4px', padding: '0.55rem 0.75rem' }}>
               <span style={{ fontSize: '0.69rem', fontWeight: 800, color: 'var(--color-success-text)', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.25rem' }}>
-                <UtensilsCrossed size={12} color="#16a34a" /> {header}
+                <UtensilsCrossed size={12} color="var(--color-success-text)" /> {header}
               </span>
               <div style={{ fontSize: '0.77rem', color: 'var(--color-text-primary)', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
                 {content}
@@ -98,11 +98,11 @@ const renderDetalleObservacion = (obs?: string) => {
           const header = trimmed.startsWith('Sustitutos Económicos:') ? 'Sustitutos Económicos Sugeridos:' : 'Sustitutos:';
           const content = trimmed.replace(/^(Sustitutos Económicos:|Sustitutos:)/, '').trim();
           return (
-            <div key={i} style={{ background: '#FEFCE8', border: '1px solid #FEF08A', borderRadius: '4px', padding: '0.5rem 0.75rem' }}>
-              <span style={{ fontSize: '0.69rem', fontWeight: 800, color: '#854D0E', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.2rem' }}>
-                <Info size={12} color="#CA8A04" /> {header}
+            <div key={i} style={{ background: 'var(--color-warning-bg)', border: '1px solid rgba(217, 119, 6, 0.35)', borderRadius: '4px', padding: '0.5rem 0.75rem' }}>
+              <span style={{ fontSize: '0.69rem', fontWeight: 800, color: 'var(--color-warning-text)', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.2rem' }}>
+                <Info size={12} color="var(--color-warning-text)" /> {header}
               </span>
-              <div style={{ fontSize: '0.75rem', color: '#713F12', lineHeight: 1.45, whiteSpace: 'pre-line' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--color-warning-text)', lineHeight: 1.45, whiteSpace: 'pre-line' }}>
                 {content}
               </div>
             </div>
@@ -194,10 +194,10 @@ export const PlanAlimentacionDetailModal: React.FC<PlanAlimentacionDetailModalPr
                 justifyContent: 'center',
               }}
             >
-              <Apple size={18} color="#FCA5A5" />
+              <Apple size={18} color="#FFFFFF" />
             </div>
             <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em' }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, letterSpacing: '-0.01em', color: '#FFFFFF' }}>
                 {plan.nombre}
               </h3>
               <span style={{ fontSize: '0.72rem', color: 'rgba(255, 255, 255, 0.82)' }}>

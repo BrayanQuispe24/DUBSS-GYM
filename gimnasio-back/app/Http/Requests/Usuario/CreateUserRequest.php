@@ -25,7 +25,7 @@ class CreateUserRequest extends FormRequest
         return [
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
-            'email' => 'required|email|unique:usuarios,email',
+            'email' => 'required|email:rfc,dns|unique:usuarios,email',
             'password' => 'required|string|min:6',
             'rol' => 'required|string|in:administrador,recepcionista,instructor,cliente,Administrador,Recepcionista,Instructor,Cliente',
             'codigo' => 'nullable|string|max:20',
@@ -46,7 +46,7 @@ class CreateUserRequest extends FormRequest
             'apellido.required' => 'El apellido es obligatorio.',
             'apellido.max' => 'El apellido debe tener como máximo 100 caracteres.',
             'email.required' => 'El correo electrónico es obligatorio.',
-            'email.email' => 'El correo electrónico debe ser válido.',
+            'email.email' => 'El correo electrónico debe ser válido y pertenecer a un dominio existente.',
             'email.unique' => 'El correo electrónico ya existe.',
             'password.required' => 'La contraseña es obligatoria.',
             'password.min' => 'La contraseña debe tener al menos 6 caracteres.',

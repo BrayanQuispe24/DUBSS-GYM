@@ -31,7 +31,7 @@ class UpdateUsuarioRequest extends FormRequest
             'apellido' => 'required|string|max:100',
             'email' => [
                 'required',
-                'email',
+                'email:rfc,dns',
                 Rule::unique('usuarios', 'email')->ignore($userId),
             ],
             'password' => 'nullable|string|min:6',
@@ -57,7 +57,7 @@ class UpdateUsuarioRequest extends FormRequest
             'apellido.required' => 'El apellido es obligatorio.',
             'apellido.max' => 'El apellido debe tener como máximo 100 caracteres.',
             'email.required' => 'El correo electrónico es obligatorio.',
-            'email.email' => 'El correo electrónico debe ser válido.',
+            'email.email' => 'El correo electrónico debe ser válido y pertenecer a un dominio existente.',
             'email.unique' => 'El correo electrónico ya está registrado por otro usuario.',
             'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
             'rol.required' => 'El rol es obligatorio.',
