@@ -36,9 +36,7 @@
                             <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 24px 0;">
                                 <tr>
                                     <td align="center" style="background-color: #F8FAFC; border: 2px dashed #003B70; border-radius: 12px; padding: 22px 16px;">
-                                        <span style="display: inline-block; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #990000; font-family: 'Courier New', monospace;">
-                                            {{ $otp }}
-                                        </span>
+                                        <span style="display: inline-block; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #990000; font-family: 'Courier New', monospace;">{{ $otp }}</span>
                                     </td>
                                 </tr>
                             </table>

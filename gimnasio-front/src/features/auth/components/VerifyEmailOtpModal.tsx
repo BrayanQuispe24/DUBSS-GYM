@@ -1,8 +1,5 @@
 // src/features/auth/components/VerifyEmailOtpModal.tsx
 import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import {
   FaEnvelopeCircleCheck,
   FaClock,
@@ -13,15 +10,6 @@ import {
   FaShieldHalved,
 } from 'react-icons/fa6';
 import { useResendEmailOtp, useVerifyEmailOtp } from '../hooks/useAuth';
-
-const otpSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, 'Ingresa los 6 dígitos numéricos enviados a tu correo'),
-});
-
-type OtpFormInputs = z.infer<typeof otpSchema>;
 
 interface VerifyEmailOtpModalProps {
   isOpen: boolean;
@@ -46,6 +34,8 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
 }) => {
   const [secondsLeft, setSecondsLeft] = useState(expiresInMinutes * 60);
   const [resendCooldown, setResendCooldown] = useState(RESEND_COOLDOWN_SECONDS);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const {
     mutate: verifyOtp,
@@ -59,23 +49,14 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
     isPending: isResending,
   } = useResendEmailOtp();
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<OtpFormInputs>({
-    resolver: zodResolver(otpSchema),
-    defaultValues: { code: '' },
-  });
-
   useEffect(() => {
     if (!isOpen) return;
     setSecondsLeft(expiresInMinutes * 60);
     setResendCooldown(RESEND_COOLDOWN_SECONDS);
-    reset({ code: '' });
+    setCode('');
+    setCodeError(null);
     resetVerifyMutation();
-  }, [isOpen, email, expiresInMinutes, reset, resetVerifyMutation]);
+  }, [isOpen, email, expiresInMinutes, resetVerifyMutation]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,8 +71,22 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
 
   const isExpired = secondsLeft === 0;
 
-  const onSubmit = (data: OtpFormInputs) => {
-    verifyOtp({ email, code: data.code });
+  const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const sanitized = e.target.value.replace(/\D/g, '').slice(0, 6);
+    setCode(sanitized);
+    if (codeError) setCodeError(null);
+    if (verifyError) resetVerifyMutation();
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = code.replace(/\D/g, '').slice(0, 6);
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Ingresa los 6 dígitos numéricos enviados a tu correo');
+      return;
+    }
+    setCodeError(null);
+    verifyOtp({ email, code: cleaned });
   };
 
   const handleResend = () => {
@@ -100,7 +95,8 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
       onSuccess: (res) => {
         setSecondsLeft((res.expires_in_minutes || 15) * 60);
         setResendCooldown(RESEND_COOLDOWN_SECONDS);
-        reset({ code: '' });
+        setCode('');
+        setCodeError(null);
         resetVerifyMutation();
       },
     });
@@ -194,7 +190,7 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit(onSubmit)} style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleFormSubmit} style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <p style={{ margin: 0, fontSize: '0.85rem', color: '#CBD5E1', lineHeight: 1.5 }}>
             Enviamos un código de verificación de <strong>6 dígitos</strong> a:
             <br />
@@ -273,12 +269,13 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
               maxLength={6}
               placeholder="000000"
               className="auth-dark-input"
-              {...register('code')}
+              value={code}
+              onChange={handleCodeChange}
               style={{
                 width: '100%',
                 padding: '0.75rem 1rem',
                 borderRadius: '6px',
-                border: errors.code ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.18)',
+                border: codeError ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.18)',
                 fontSize: '1.5rem',
                 fontWeight: 800,
                 letterSpacing: '0.55rem',
@@ -288,9 +285,9 @@ const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
                 boxSizing: 'border-box',
               }}
             />
-            {errors.code && (
+            {codeError && (
               <span style={{ color: '#F87171', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                {errors.code.message}
+                {codeError}
               </span>
             )}
           </div>

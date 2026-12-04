@@ -27,13 +27,6 @@ const emailSchema = z.object({
   email: z.string().trim().email('Ingresa un correo electrónico válido'),
 });
 
-const codeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, 'Ingresa los 6 dígitos numéricos enviados a tu correo'),
-});
-
 const passwordSchema = z
   .object({
     password: z.string().min(6, 'La nueva contraseña debe tener al menos 6 caracteres'),
@@ -45,7 +38,6 @@ const passwordSchema = z
   });
 
 type EmailFormInputs = z.infer<typeof emailSchema>;
-type CodeFormInputs = z.infer<typeof codeSchema>;
 type PasswordFormInputs = z.infer<typeof passwordSchema>;
 
 type RecoveryStep = 'email' | 'code' | 'reset';
@@ -86,6 +78,8 @@ const ForgotPasswordForm: React.FC = () => {
   const [resetToken, setResetToken] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(15 * 60);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpCodeError, setOtpCodeError] = useState<string | null>(null);
 
   const {
     mutate: requestCode,
@@ -113,11 +107,6 @@ const ForgotPasswordForm: React.FC = () => {
     defaultValues: { email: '' },
   });
 
-  const codeForm = useForm<CodeFormInputs>({
-    resolver: zodResolver(codeSchema),
-    defaultValues: { code: '' },
-  });
-
   const passwordForm = useForm<PasswordFormInputs>({
     resolver: zodResolver(passwordSchema),
     defaultValues: { password: '', password_confirmation: '' },
@@ -141,7 +130,8 @@ const ForgotPasswordForm: React.FC = () => {
           setTargetEmail(res.email || normalizedEmail);
           setSecondsLeft((res.expires_in_minutes || 15) * 60);
           setResendCooldown(RESEND_COOLDOWN_SECONDS);
-          codeForm.reset({ code: '' });
+          setOtpCode('');
+          setOtpCodeError(null);
           resetVerifyMutation();
           setStep('code');
         },
@@ -157,16 +147,31 @@ const ForgotPasswordForm: React.FC = () => {
         onSuccess: (res) => {
           setSecondsLeft((res.expires_in_minutes || 15) * 60);
           setResendCooldown(RESEND_COOLDOWN_SECONDS);
-          codeForm.reset({ code: '' });
+          setOtpCode('');
+          setOtpCodeError(null);
           resetVerifyMutation();
         },
       },
     );
   };
 
-  const handleVerifyCode = (data: CodeFormInputs) => {
+  const handleOtpCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const sanitized = e.target.value.replace(/\D/g, '').slice(0, 6);
+    setOtpCode(sanitized);
+    if (otpCodeError) setOtpCodeError(null);
+    if (verifyError) resetVerifyMutation();
+  };
+
+  const handleVerifyCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = otpCode.replace(/\D/g, '').slice(0, 6);
+    if (!/^\d{6}$/.test(cleaned)) {
+      setOtpCodeError('Ingresa los 6 dígitos numéricos enviados a tu correo');
+      return;
+    }
+    setOtpCodeError(null);
     verifyCode(
-      { email: targetEmail, code: data.code.trim() },
+      { email: targetEmail, code: cleaned },
       {
         onSuccess: (res) => {
           setResetToken(res.reset_token);
@@ -384,7 +389,7 @@ const ForgotPasswordForm: React.FC = () => {
       {/* PASO 2: Código OTP de 6 dígitos */}
       {step === 'code' && (
         <form
-          onSubmit={codeForm.handleSubmit(handleVerifyCode)}
+          onSubmit={handleVerifyCode}
           style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
         >
           <p style={{ margin: 0, fontSize: '0.84rem', color: '#CBD5E1', lineHeight: 1.5 }}>
@@ -455,12 +460,13 @@ const ForgotPasswordForm: React.FC = () => {
               maxLength={6}
               placeholder="000000"
               className="auth-dark-input"
-              {...codeForm.register('code')}
+              value={otpCode}
+              onChange={handleOtpCodeChange}
               style={{
                 width: '100%',
                 padding: '0.7rem 1rem',
                 borderRadius: '6px',
-                border: codeForm.formState.errors.code
+                border: otpCodeError
                   ? '1px solid #EF4444'
                   : '1px solid rgba(255, 255, 255, 0.18)',
                 fontSize: '1.45rem',
@@ -472,9 +478,9 @@ const ForgotPasswordForm: React.FC = () => {
                 boxSizing: 'border-box',
               }}
             />
-            {codeForm.formState.errors.code && (
+            {otpCodeError && (
               <span style={{ color: '#F87171', fontSize: '0.76rem', marginTop: '0.25rem', display: 'block' }}>
-                {codeForm.formState.errors.code.message}
+                {otpCodeError}
               </span>
             )}
           </div>
