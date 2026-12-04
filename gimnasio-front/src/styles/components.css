@@ -3043,3 +3043,910 @@
         scroll-margin-top: 7.5rem;
     }
 }
+
+/* ==========================================
+   Mapa Interactivo de Inscripción (HowItWorks)
+   ========================================== */
+.enrollment-roadmap {
+    max-width: 1180px;
+    margin: 2.75rem auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.roadmap-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0 0.25rem;
+}
+
+.roadmap-meta-hint {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A1A1AA;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.roadmap-meta-pill {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #FCA5A5;
+    background: rgba(153, 0, 0, 0.24);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+}
+
+.roadmap-track-wrapper {
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.roadmap-line-bg {
+    position: absolute;
+    top: 34px;
+    left: 8.33%;
+    right: 8.33%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    z-index: 1;
+}
+
+.roadmap-line-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #990000 0%, #DC2626 65%, #F87171 100%);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.65);
+}
+
+.roadmap-nodes {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.75rem;
+}
+
+.roadmap-node {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.7rem;
+    padding: 0.25rem;
+    color: #A1A1AA;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.roadmap-node:hover {
+    color: #FFFFFF;
+}
+
+.roadmap-node:hover .roadmap-node-circle {
+    border-color: rgba(248, 113, 113, 0.75);
+    transform: translateY(-2px);
+}
+
+.roadmap-node-circle {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #16161C;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #A1A1AA;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roadmap-node-num {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1E1E27;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #D4D4D8;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.roadmap-node.is-completed .roadmap-node-circle {
+    background: rgba(153, 0, 0, 0.28);
+    border-color: #DC2626;
+    color: #F87171;
+}
+
+.roadmap-node.is-completed .roadmap-node-num {
+    background: #990000;
+    border-color: #F87171;
+    color: #FFFFFF;
+}
+
+.roadmap-node.is-active .roadmap-node-circle {
+    background: linear-gradient(135deg, #990000 0%, #DC2626 100%);
+    border-color: #FCA5A5;
+    color: #FFFFFF;
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.22), 0 10px 24px rgba(153, 0, 0, 0.55);
+}
+
+.roadmap-node.is-active .roadmap-node-num {
+    background: #0B0B0D;
+    border-color: #FCA5A5;
+    color: #FFFFFF;
+}
+
+.roadmap-node-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    max-width: 145px;
+    color: #A1A1AA;
+    transition: color 0.2s ease;
+}
+
+.roadmap-node.is-completed .roadmap-node-label {
+    color: #E4E4E7;
+}
+
+.roadmap-node.is-active .roadmap-node-label {
+    color: #FFFFFF;
+}
+
+/* Stage Card (Split Visual + Info) */
+.roadmap-stage {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    background: linear-gradient(145deg, #16161D 0%, #111116 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+}
+
+.roadmap-visual-pane {
+    position: relative;
+    background: #0D0D12;
+    min-height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.roadmap-visual-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: roadmapFadeIn 0.35s ease;
+}
+
+.roadmap-visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 11, 13, 0.25) 0%, rgba(11, 11, 13, 0.05) 45%, rgba(11, 11, 13, 0.72) 100%);
+    pointer-events: none;
+}
+
+.roadmap-visual-badge {
+    position: absolute;
+    top: 1.1rem;
+    left: 1.1rem;
+    z-index: 2;
+    background: rgba(11, 11, 13, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+}
+
+.roadmap-visual-module {
+    position: absolute;
+    bottom: 1.1rem;
+    left: 1.1rem;
+    z-index: 2;
+    background: rgba(20, 20, 26, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #E4E4E7;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.roadmap-info-pane {
+    padding: 2.2rem 2.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    animation: roadmapFadeIn 0.3s ease;
+}
+
+.roadmap-info-eyebrow {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #F87171;
+    margin-bottom: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.roadmap-info-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 0.7rem;
+    line-height: 1.2;
+}
+
+.roadmap-info-desc {
+    font-size: 0.96rem;
+    color: #D4D4D8;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+}
+
+.roadmap-checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+}
+
+.roadmap-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+    color: #E4E4E7;
+    line-height: 1.45;
+}
+
+.roadmap-check-icon {
+    color: #F87171;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+}
+
+.roadmap-stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.roadmap-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #990000;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+    color: #FFFFFF !important;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 0.65rem 1.3rem;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    text-decoration: none;
+}
+
+.roadmap-cta-btn:hover {
+    background: #B91C1C;
+    transform: translateY(-1px);
+}
+
+.roadmap-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.roadmap-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #F4F4F5;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.roadmap-nav-btn:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #FFFFFF;
+}
+
+.roadmap-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+@keyframes roadmapFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 960px) {
+    .roadmap-line-bg {
+        display: none;
+    }
+
+    .roadmap-nodes {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.85rem;
+    }
+
+    .roadmap-node {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 0.85rem 0.5rem;
+    }
+
+    .roadmap-node.is-active {
+        background: rgba(153, 0, 0, 0.16);
+        border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .roadmap-stage {
+        grid-template-columns: 1fr;
+    }
+
+    .roadmap-visual-pane {
+        min-height: 240px;
+        max-height: 290px;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .roadmap-info-pane {
+        padding: 1.6rem 1.4rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .roadmap-nodes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .roadmap-stage-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .roadmap-cta-btn {
+        justify-content: center;
+    }
+
+    .roadmap-nav-controls {
+        justify-content: space-between;
+    }
+}
+
+/* ==========================================
+   Efecto de Navidad (Nieve + Guirnalda + Toggle)
+   ========================================== */
+.christmas-snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 45;
+}
+
+.christmas-garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 60;
+    padding: 0 0.75rem;
+    overflow: hidden;
+}
+
+.christmas-garland::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(248, 113, 113, 0.35), rgba(255, 255, 255, 0.08));
+}
+
+.christmas-bulb {
+    width: 7px;
+    height: 10px;
+    border-radius: 50% 50% 60% 60%;
+    margin-top: 3px;
+    opacity: 0.85;
+    animation: christmasTwinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes christmasTwinkle {
+    0%, 100% {
+        opacity: 0.38;
+        transform: scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.12);
+    }
+}
+
+.christmas-toggle-btn {
+    position: fixed;
+    left: 1.15rem;
+    bottom: 1.15rem;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(20, 20, 26, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #D4D4D8;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    transition: all 0.2s ease;
+}
+
+.christmas-toggle-btn:hover {
+    border-color: rgba(248, 113, 113, 0.6);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.christmas-toggle-btn.is-active {
+    background: rgba(153, 0, 0, 0.86);
+    border-color: rgba(252, 165, 165, 0.45);
+    color: #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-bulb {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   Responsividad Integral de la Landing Page
+   ========================================== */
+.landing-theme {
+    overflow-x: clip;
+    width: 100%;
+}
+
+.listing-cards-carousel {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.mobile-menu-toggle-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mobile-menu-toggle-btn:hover {
+    background: rgba(153, 0, 0, 0.55);
+    border-color: rgba(248, 113, 113, 0.65);
+}
+
+.mobile-nav-drawer {
+    pointer-events: auto;
+    margin: 0.65rem auto 0;
+    max-width: 1400px;
+    background: rgba(16, 16, 22, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 1rem 1.25rem 1.25rem;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    animation: roadmapFadeIn 0.2s ease;
+}
+
+.mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.mobile-nav-links a {
+    color: #E4E4E7;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mobile-nav-links a:hover {
+    background: rgba(153, 0, 0, 0.25);
+    color: #FFFFFF;
+}
+
+.mobile-nav-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.mobile-nav-cta.primary {
+    background: #990000;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+    color: #FFFFFF !important;
+}
+
+.mobile-nav-cta.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFFFFF !important;
+}
+
+@media (max-width: 1024px) {
+    .pill-nav-links {
+        display: none;
+    }
+
+    .mobile-menu-toggle-btn {
+        display: inline-flex;
+    }
+
+    .classgo-pill-header {
+        padding: 0 1.25rem;
+    }
+
+    .pill-header-wrapper {
+        padding: 0.6rem 1.25rem;
+    }
+
+    /* MobileShowcase: corregir superposición de iPhone y tarjeta */
+    .mobile-feature-banner {
+        height: auto;
+        margin: 1.5rem auto;
+        padding: 2.25rem 1.5rem;
+        flex-direction: column;
+        gap: 2rem;
+        border-radius: 22px;
+        overflow: hidden;
+    }
+
+    .banner-bg-video,
+    .banner-video-overlay {
+        border-radius: 22px;
+    }
+
+    .iphone-custom-frame-wrapper {
+        position: static;
+        left: auto;
+        top: auto;
+        transform: none;
+        animation: none;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .floating-benefit-card {
+        position: static;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        margin-top: 0;
+        padding: 1.75rem;
+    }
+
+    .map-container-layout {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .map-side-panel {
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .popular-card {
+        transform: none;
+    }
+
+    .footer-top.grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2.25rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-classgo {
+        min-height: auto;
+        padding-top: calc(56.25vw + 6.5rem);
+        padding-bottom: 2.75rem;
+    }
+
+    .hero-parallax-stage {
+        top: 5rem;
+    }
+
+    .classgo-hero-h1 {
+        font-size: clamp(1.9rem, 6.5vw, 2.75rem);
+        margin-bottom: 1rem;
+    }
+
+    .classgo-hero-p {
+        font-size: 0.98rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .classgo-pill-btn-group {
+        gap: 0.75rem;
+    }
+
+    .btn-classgo-outline {
+        padding: 0.7rem 1.35rem;
+        font-size: 0.9rem;
+    }
+
+    .role-content-wrapper {
+        padding: 1.5rem 1.15rem;
+    }
+
+    .role-tabs {
+        gap: 0.6rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .role-tab {
+        padding: 0.6rem 1rem;
+        font-size: 0.84rem;
+    }
+
+    .pricing-card {
+        padding: 1.65rem 1.25rem;
+    }
+
+    .price-amount {
+        font-size: 2.2rem;
+    }
+
+    .modal-window {
+        width: 94%;
+        padding: 1.5rem 1.25rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .classgo-pill-header {
+        top: 0.75rem;
+        padding: 0 0.75rem;
+    }
+
+    .pill-header-wrapper {
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        gap: 0.5rem;
+    }
+
+    .header-register-btn,
+    .header-logout-btn,
+    .user-menu-dropdown-wrapper {
+        display: none !important;
+    }
+
+    .btn-pill-login {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .logo-text {
+        font-size: 1.05rem !important;
+        white-space: nowrap;
+    }
+
+    .hero-classgo {
+        padding-top: calc(56.25vw + 5.75rem);
+        padding-bottom: 4.75rem;
+    }
+
+    .hero-parallax-stage {
+        top: 4.8rem;
+    }
+
+    .classgo-pill-btn-group {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .btn-classgo-outline {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+        padding: 0.72rem 1.2rem;
+        font-size: 0.88rem;
+    }
+
+    .floating-corner-widgets {
+        bottom: 0.75rem;
+        right: 0.75rem;
+        flex-direction: row;
+        gap: 0.45rem;
+    }
+
+    .widget-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+    }
+
+    .widget-btn svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .section-title-sm {
+        font-size: 1.4rem;
+    }
+
+    .section-title-steps {
+        font-size: 1.85rem;
+    }
+
+    .mobile-feature-banner {
+        padding: 1.5rem 1rem;
+    }
+
+    .iphone-custom-mockup {
+        width: min(275px, 100%);
+        height: auto;
+        min-height: 450px;
+        border-radius: 34px;
+    }
+
+    .floating-benefit-card {
+        padding: 1.35rem;
+        border-radius: 18px;
+    }
+
+    .map-controls-bar {
+        padding: 1rem;
+    }
+
+    .map-filters {
+        flex-wrap: wrap;
+    }
+
+    .map-canvas {
+        min-height: 300px;
+    }
+
+    .map-side-panel {
+        padding: 1.25rem;
+    }
+
+    .footer {
+        padding: 3.5rem 0 2rem;
+    }
+
+    .footer-top.grid-4 {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .christmas-toggle-btn {
+        left: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-brand-subtitle {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .mobile-nav-actions {
+        grid-template-columns: 1fr;
+    }
+}

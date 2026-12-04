@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\FormularioSolicitud;
 use App\Models\Usuario;
 
 class FormularioSolicitudPolicy
@@ -27,9 +28,13 @@ class FormularioSolicitudPolicy
         return $this->canView($user);
     }
 
-    public function view(Usuario $user): bool
+    public function view(Usuario $user, FormularioSolicitud $formulario): bool
     {
-        return $this->canView($user);
+        if ($this->isStaff($user)) {
+            return true;
+        }
+
+        return $this->canView($user) && (int) $formulario->id_usuario === (int) $user->id;
     }
 
     public function create(Usuario $user): bool

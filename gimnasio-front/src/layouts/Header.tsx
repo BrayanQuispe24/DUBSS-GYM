@@ -1,16 +1,19 @@
 // src/layouts/Header.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { useLogout } from '@/features/auth/hooks/useAuth';
-import { ShieldCheck, UserCheck, Users, Dumbbell, LogIn, UserPlus, LayoutDashboard, LogOut } from 'lucide-react';
+import { ShieldCheck, UserCheck, Users, Dumbbell, LogIn, UserPlus, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 
 const Header: React.FC = () => {
   const { isAuthenticated, user } = useAuthStore();
   const { mutate: logout } = useLogout();
   const { isUserMenuOpen, toggleUserMenu } = useUIStore();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <header className="header classgo-pill-header" id="header">
@@ -21,7 +24,7 @@ const Header: React.FC = () => {
             <span className="logo-text" style={{ color: '#ffffff', fontSize: '1.35rem', fontWeight: 800, lineHeight: 1 }}>
               FITGO <span style={{ color: '#EF4444' }}>UAGRM</span>
             </span>
-            <span style={{ fontSize: '0.68rem', color: '#A1A1AA', fontWeight: 600, letterSpacing: '0.05em' }}>
+            <span className="header-brand-subtitle" style={{ fontSize: '0.68rem', color: '#A1A1AA', fontWeight: 600, letterSpacing: '0.05em' }}>
               D.U.B.S. Bienestar Social
             </span>
           </div>
@@ -61,6 +64,7 @@ const Header: React.FC = () => {
 
               <button
                 onClick={() => logout()}
+                className="header-logout-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -101,6 +105,7 @@ const Header: React.FC = () => {
               {/* Public Client Registration Button */}
               <Link
                 to="/register"
+                className="header-register-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -185,8 +190,64 @@ const Header: React.FC = () => {
               </a>
             </div>
           </div>
+          {/* Mobile Hamburger Toggle (<= 1024px) */}
+          <button
+            type="button"
+            className="mobile-menu-toggle-btn"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label={isMobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
+        <div className="mobile-nav-drawer">
+          <nav className="mobile-nav-links">
+            <a href="#servicios" onClick={closeMobileMenu}>Servicios & Clases</a>
+            <a href="#como-funciona" onClick={closeMobileMenu}>Cómo Inscribirse</a>
+            <a href="#membresias" onClick={closeMobileMenu}>Membresías UAGRM</a>
+            <a href="#roles" onClick={closeMobileMenu}>Módulos del Sistema</a>
+            <a href="#mapa-envivo" onClick={closeMobileMenu}>Sede D.U.B.S.</a>
+          </nav>
+
+          <div className="mobile-nav-actions">
+            {isAuthenticated ? (
+              <>
+                <Link to="/dashboard" className="mobile-nav-cta primary" onClick={closeMobileMenu}>
+                  <LayoutDashboard size={16} />
+                  <span>Mi Panel ({user?.name ? user.name.split(' ')[0] : 'Socio'})</span>
+                </Link>
+                <button
+                  type="button"
+                  className="mobile-nav-cta secondary"
+                  onClick={() => {
+                    closeMobileMenu();
+                    logout();
+                  }}
+                >
+                  <LogOut size={16} />
+                  <span>Cerrar Sesión</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="mobile-nav-cta primary" onClick={closeMobileMenu}>
+                  <LogIn size={16} />
+                  <span>Iniciar Sesión</span>
+                </Link>
+                <Link to="/register" className="mobile-nav-cta secondary" onClick={closeMobileMenu}>
+                  <UserPlus size={16} style={{ color: '#F87171' }} />
+                  <span>Registrarse</span>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 };

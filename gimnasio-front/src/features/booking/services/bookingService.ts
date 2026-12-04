@@ -62,6 +62,13 @@ export const submitGuestSolicitud = async (
     acepta_terminos: true,
   });
 
+  if (authResponse.requires_email_verification || !authResponse.access_token) {
+    throw new Error(
+      authResponse.message ||
+        'Tu cuenta fue creada. Verifica tu correo electrónico con el código de 6 dígitos e inicia sesión para completar tu solicitud.'
+    );
+  }
+
   useAuthStore.getState().login(authResponse.user, authResponse.access_token);
   const createdUserId = authResponse.user.id;
 

@@ -200,27 +200,29 @@ const RutinasPage: React.FC = () => {
             </button>
           )}
 
-          <button
-            onClick={() => setIsIAModalOpen(true)}
-            style={{
-              padding: '0.65rem 1.25rem',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              border: 'none',
-              background: 'none',
-              borderBottom: '2px solid transparent',
-              color: 'var(--color-primary-text)',
-              marginBottom: '-1px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              transition: 'all 0.15s ease',
-            }}
-            title="Generación automatizada de rutinas con Sistema Experto"
-          >
-            <FaWandMagicSparkles size={14} /> Sistema Experto IA
-          </button>
+          {canManage && (
+            <button
+              onClick={() => setIsIAModalOpen(true)}
+              style={{
+                padding: '0.65rem 1.25rem',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: 'none',
+                background: 'none',
+                borderBottom: '2px solid transparent',
+                color: 'var(--color-primary-text)',
+                marginBottom: '-1px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                transition: 'all 0.15s ease',
+              }}
+              title="Generación automatizada de rutinas con Sistema Experto"
+            >
+              <FaWandMagicSparkles size={14} /> Sistema Experto IA
+            </button>
+          )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', paddingBottom: '0.25rem' }}>
@@ -853,10 +855,12 @@ const RutinasPage: React.FC = () => {
       />
 
       {/* MODALES MÓDULO IA */}
-      <GenerarRutinaIAModal
-        isOpen={isIAModalOpen}
-        onClose={() => setIsIAModalOpen(false)}
-      />
+      {canManage && (
+        <GenerarRutinaIAModal
+          isOpen={isIAModalOpen}
+          onClose={() => setIsIAModalOpen(false)}
+        />
+      )}
 
       <AnalisisCorporalModal
         isOpen={isAnalisisModalOpen}

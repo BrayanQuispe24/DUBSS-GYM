@@ -38,6 +38,7 @@ class BiDashboardTest extends TestCase
             'nombre' => 'Admin',
             'apellido' => 'Sistema',
             'email' => 'admin.bi@uagrm.edu.bo',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $rolAdmin->id,
         ]);
@@ -46,6 +47,7 @@ class BiDashboardTest extends TestCase
             'nombre' => 'Recep',
             'apellido' => 'Garita',
             'email' => 'recep.bi@uagrm.edu.bo',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $rolRecep->id,
         ]);
@@ -54,6 +56,7 @@ class BiDashboardTest extends TestCase
             'nombre' => 'Socio',
             'apellido' => 'Uno',
             'email' => 'cliente.bi@uagrm.edu.bo',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $rolCliente->id,
         ]);
@@ -62,6 +65,7 @@ class BiDashboardTest extends TestCase
             'nombre' => 'Coach',
             'apellido' => 'Gym',
             'email' => 'instructor.bi@uagrm.edu.bo',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $rolInstructor->id,
         ]);

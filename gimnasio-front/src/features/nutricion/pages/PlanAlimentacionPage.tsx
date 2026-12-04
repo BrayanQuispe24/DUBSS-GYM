@@ -27,6 +27,11 @@ const PlanAlimentacionPage: React.FC = () => {
   const canManage = ['administrador', 'instructor'].includes(user?.rol || '');
 
   const { data: planes = [], isLoading } = usePlanesAlimentacion();
+  const visiblePlanes = canManage
+    ? planes
+    : planes.filter(
+        (p) => Number(p.id_usuario) === Number(user?.id) || Number(p.usuario?.id) === Number(user?.id)
+      );
   const [usuarios, setUsuarios] = useState<{ id: number; nombre: string; apellido: string }[]>([]);
 
   const createMutation = useCreatePlanAlimentacion();
@@ -133,7 +138,7 @@ const PlanAlimentacionPage: React.FC = () => {
         <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
           Cargando planes de alimentación...
         </div>
-      ) : planes.length === 0 ? (
+      ) : visiblePlanes.length === 0 ? (
         <div
           style={{
             background: 'var(--color-surface)',
@@ -159,7 +164,7 @@ const PlanAlimentacionPage: React.FC = () => {
             <FaAppleWhole style={{ fontSize: '2rem', color: 'var(--color-primary-text)' }} />
           </div>
           <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
-            Aún no tienes un plan de alimentación asignado
+            {canManage ? 'No hay planes de alimentación registrados' : 'Aún no has creado un plan de alimentación'}
           </h3>
           <p
             style={{
@@ -196,7 +201,7 @@ const PlanAlimentacionPage: React.FC = () => {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '1.25rem' }}>
-          {planes.map((p) => (
+          {visiblePlanes.map((p) => (
             <div key={p.id} style={{ background: 'var(--color-surface)', borderRadius: '4px', border: '1px solid var(--color-border-strong)', padding: '1.25rem', display: 'flex', flexDirection: 'column', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem', gap: '0.5rem' }}>
                 <h4 style={{ fontSize: '1.02rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1.3 }}>{p.nombre}</h4>

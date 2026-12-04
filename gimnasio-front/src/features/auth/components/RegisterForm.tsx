@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { FaCircleExclamation, FaCircleInfo, FaSpinner, FaIdCard, FaFileContract } from 'react-icons/fa6';
 import type { RegisterClienteData } from '../types/auth.types';
 import TermsModal from '@/components/common/TermsModal';
+import VerifyEmailOtpModal from './VerifyEmailOtpModal';
 
 const registerSchema = z.object({
   nombre: z.string().min(2, 'El nombre es obligatorio'),
@@ -17,7 +18,7 @@ const registerSchema = z.object({
   ci: z.string().min(5, 'La Cédula de Identidad (C.I.) es requerida'),
   tipo_usuario: z.enum(['estudiante', 'docente', 'administrativo', 'particular']),
   telefono: z.string().optional(),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
   password_confirmation: z.string(),
   acepta_terminos: z.literal(true, {
     errorMap: () => ({ message: 'Debes aceptar los Términos y Condiciones para completar tu registro' }),
@@ -31,6 +32,10 @@ type RegisterFormInputs = z.infer<typeof registerSchema>;
 
 const RegisterForm: React.FC = () => {
   const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [pendingVerification, setPendingVerification] = useState<{
+    email: string;
+    expiresInMinutes: number;
+  } | null>(null);
   const { mutate: registerCliente, isPending, error } = useRegisterCliente();
 
   const {
@@ -68,7 +73,14 @@ const RegisterForm: React.FC = () => {
       password_confirmation: data.password_confirmation,
       acepta_terminos: true,
     };
-    registerCliente(payload);
+    registerCliente(payload, {
+      onSuccess: (response) => {
+        setPendingVerification({
+          email: response.email || payload.email.trim().toLowerCase(),
+          expiresInMinutes: response.expires_in_minutes || 15,
+        });
+      },
+    });
   };
 
   const errorMessage = error
@@ -410,6 +422,13 @@ const RegisterForm: React.FC = () => {
         isOpen={isTermsOpen}
         onClose={() => setIsTermsOpen(false)}
         onAccept={() => setValue('acepta_terminos', true, { shouldValidate: true })}
+      />
+
+      <VerifyEmailOtpModal
+        isOpen={Boolean(pendingVerification)}
+        email={pendingVerification?.email ?? ''}
+        expiresInMinutes={pendingVerification?.expiresInMinutes ?? 15}
+        onClose={() => setPendingVerification(null)}
       />
     </>
   );

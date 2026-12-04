@@ -17,6 +17,7 @@ class Usuario extends Authenticatable implements Auditable
     protected $auditExclude = [
         'password',
         'remember_token',
+        'email_verification_code',
     ];
 
     protected $table = 'usuarios';
@@ -29,6 +30,10 @@ class Usuario extends Authenticatable implements Auditable
         'ci',
         'celular',
         'email',
+        'email_verified_at',
+        'email_verification_code',
+        'email_verification_expires_at',
+        'email_verification_sent_at',
         'acepta_terminos',
         'fecha_acepta_terminos',
         'tipo_usuario',
@@ -41,6 +46,7 @@ class Usuario extends Authenticatable implements Auditable
 
     protected $hidden = [
         'password',
+        'email_verification_code',
     ];
 
     protected $appends = ['name', 'registro_universitario'];
@@ -85,9 +91,26 @@ class Usuario extends Authenticatable implements Auditable
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
+            'email_verification_expires_at' => 'datetime',
+            'email_verification_sent_at' => 'datetime',
             'fecha_registro' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    public function markEmailAsVerified(): bool
+    {
+        return $this->forceFill([
+            'email_verified_at' => now(),
+            'email_verification_code' => null,
+            'email_verification_expires_at' => null,
+        ])->save();
     }
 
     public function rol(): BelongsTo

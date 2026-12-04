@@ -8,6 +8,7 @@ use App\DTOs\Tramite\CreateBoletaPagoDTO;
 use App\Http\Requests\Tramite\CreateBoletaPagoRequest;
 use App\Models\BoletaInscripcion;
 use App\Models\BoletaPago;
+use App\Models\FormularioSolicitud;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,8 +29,8 @@ class BoletaPagoController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('view', BoletaPago::class);
         $boleta = BoletaPago::with('formularioSolicitud.usuario')->findOrFail($id);
+        Gate::authorize('view', $boleta);
 
         return response()->json([
             'message' => 'Detalle de la boleta de pago obtenido exitosamente',
@@ -40,6 +41,17 @@ class BoletaPagoController extends Controller
     public function store(CreateBoletaPagoRequest $request, CreateBoletaPagoAction $action): JsonResponse
     {
         Gate::authorize('create', BoletaPago::class);
+
+        $authUser = $request->user();
+        if (! in_array($authUser->getRolNombre(), ['administrador', 'recepcionista'], true)) {
+            $formulario = FormularioSolicitud::findOrFail((int) $request->validated('id_formulario'));
+            if ((int) $formulario->id_usuario !== (int) $authUser->id) {
+                return response()->json([
+                    'message' => 'Solo puedes registrar boletas de pago para tus propias solicitudes.',
+                ], 403);
+            }
+        }
+
         $dto = CreateBoletaPagoDTO::fromRequest($request);
         $boleta = $action->execute($dto);
 

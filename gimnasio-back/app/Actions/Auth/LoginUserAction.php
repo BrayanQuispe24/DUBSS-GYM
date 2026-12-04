@@ -27,11 +27,19 @@ class LoginUserAction
             ]);
         }
 
+        if (! $usuario->hasVerifiedEmail()) {
+            return [
+                'usuario' => $usuario,
+                'requires_email_verification' => true,
+            ];
+        }
+
         $token = $usuario->createToken('auth_token')->plainTextToken;
         $usuario->load('rol');
 
         return [
             'usuario' => $usuario,
+            'requires_email_verification' => false,
             'token' => $token,
             'token_type' => 'Bearer',
         ];

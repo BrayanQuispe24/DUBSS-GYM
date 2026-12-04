@@ -67,13 +67,14 @@ const PlanFormModal: React.FC<Props> = ({ isOpen, planToEdit, tarifas, onClose, 
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)', overflow: 'hidden', border: '1px solid var(--color-border-strong)',
       }}>
         <div style={{
-          padding: '1rem 1.5rem', background: '#141419', color: '#FFFFFF',
+          padding: '1rem 1.5rem', background: 'var(--color-surface-muted)', color: 'var(--color-text-primary)',
+          borderBottom: '1px solid var(--color-border)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <h3 style={{ fontSize: '0.95rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.03em', margin: 0 }}>
+          <h3 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--color-text-primary)', textTransform: 'uppercase', letterSpacing: '0.03em', margin: 0 }}>
             {planToEdit ? 'Editar Plan de Suscripción' : 'Nuevo Plan de Suscripción'}
           </h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', fontSize: '1.1rem', padding: '0.2rem' }}>
+          <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', fontSize: '1.1rem', padding: '0.2rem' }}>
             <FaXmark />
           </button>
         </div>
@@ -88,11 +89,11 @@ const PlanFormModal: React.FC<Props> = ({ isOpen, planToEdit, tarifas, onClose, 
               placeholder="Ej: Membresía Estudiantil Trimestral"
               style={{
                 width: '100%', padding: '0.55rem 0.75rem', borderRadius: '4px',
-                border: errors.nombre ? '1px solid #EF4444' : '1px solid var(--color-border-strong)', fontSize: '0.82rem',
-                color: 'var(--color-text-primary)', outline: 'none',
+                border: errors.nombre ? '1px solid var(--color-danger)' : '1px solid var(--color-border-strong)', fontSize: '0.82rem',
+                backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)', outline: 'none',
               }}
             />
-            {errors.nombre && <span style={{ color: '#EF4444', fontSize: '0.72rem', fontWeight: 600, marginTop: '0.2rem', display: 'block' }}>{errors.nombre.message}</span>}
+            {errors.nombre && <span style={{ color: 'var(--color-danger-text)', fontSize: '0.72rem', fontWeight: 600, marginTop: '0.2rem', display: 'block' }}>{errors.nombre.message}</span>}
           </div>
 
           <div>
@@ -105,7 +106,7 @@ const PlanFormModal: React.FC<Props> = ({ isOpen, planToEdit, tarifas, onClose, 
               rows={3}
               style={{
                 width: '100%', padding: '0.55rem 0.75rem', borderRadius: '4px',
-                border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', color: 'var(--color-text-primary)', outline: 'none',
+                border: '1px solid var(--color-border-strong)', fontSize: '0.82rem', backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)', outline: 'none',
               }}
             />
           </div>
@@ -120,11 +121,11 @@ const PlanFormModal: React.FC<Props> = ({ isOpen, planToEdit, tarifas, onClose, 
                 {...register('duracion_dias')}
                 style={{
                   width: '100%', padding: '0.55rem 0.75rem', borderRadius: '4px',
-                  border: errors.duracion_dias ? '1px solid #EF4444' : '1px solid var(--color-border-strong)', fontSize: '0.82rem',
-                  color: 'var(--color-text-primary)', outline: 'none',
+                  border: errors.duracion_dias ? '1px solid var(--color-danger)' : '1px solid var(--color-border-strong)', fontSize: '0.82rem',
+                  backgroundColor: 'var(--color-surface)', color: 'var(--color-text-primary)', outline: 'none',
                 }}
               />
-              {errors.duracion_dias && <span style={{ color: '#EF4444', fontSize: '0.72rem', fontWeight: 600, marginTop: '0.2rem', display: 'block' }}>{errors.duracion_dias.message}</span>}
+              {errors.duracion_dias && <span style={{ color: 'var(--color-danger-text)', fontSize: '0.72rem', fontWeight: 600, marginTop: '0.2rem', display: 'block' }}>{errors.duracion_dias.message}</span>}
             </div>
 
             <div>

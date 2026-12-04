@@ -5,13 +5,13 @@ namespace App\Actions\Auth;
 use App\DTOs\Auth\RegisterUserDTO;
 use App\Models\Rol;
 use App\Models\Usuario;
-use App\Services\MailService;
+use App\Services\EmailVerificationService;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterUserAction
 {
     public function __construct(
-        protected MailService $mailService
+        protected EmailVerificationService $emailVerificationService
     ) {}
 
     public function execute(RegisterUserDTO $dto): array
@@ -23,6 +23,7 @@ class RegisterUserAction
             'nombre' => $dto->nombre,
             'apellido' => $dto->apellido,
             'email' => $dto->email,
+            'email_verified_at' => null,
             'password' => Hash::make($dto->password),
             'ci' => $dto->ci,
             'celular' => $dto->celular,
@@ -32,16 +33,16 @@ class RegisterUserAction
             'id_rol' => $rol->id,
             'fecha_registro' => now(),
         ]);
-        $token = $usuario->createToken('auth_token')->plainTextToken;
+
         $usuario->load('rol');
 
-        // Delegar el envío del correo con Términos y Condiciones al MailService
-        $this->mailService->sendTerminosYCondiciones($usuario);
+        // Generar y encolar OTP de 6 dígitos (vigencia 15 minutos). No se emite token hasta verificar.
+        $this->emailVerificationService->generateAndSendOtp($usuario);
 
         return [
             'usuario' => $usuario,
-            'token' => $token,
-            'token_type' => 'Bearer',
+            'requires_email_verification' => true,
+            'expires_in_minutes' => EmailVerificationService::OTP_EXPIRATION_MINUTES,
         ];
     }
 }

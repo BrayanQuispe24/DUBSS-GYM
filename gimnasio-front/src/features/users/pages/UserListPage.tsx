@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaUserPlus, FaUsers, FaUserGear } from 'react-icons/fa6';
-import { useUsers, useCreateUser, useUpdateUser, useDeleteUser, useToggleUserStatus } from '../hooks/useUsers';
+import {
+  useUsers,
+  useCreateUser,
+  useUpdateUser,
+  useDeleteUser,
+  useToggleUserStatus,
+  useAdminResetUserPassword,
+} from '../hooks/useUsers';
 import type { UserFilterParams, UserFormData } from '../types/user.types';
 import UserFilters from '../components/UserFilters';
 import UserTable from '../components/UserTable';
 import UserFormPanel from '../components/UserFormPanel';
+import ResetUserPasswordModal from '../components/ResetUserPasswordModal';
 import { useAuthStore, type AuthUser } from '@/store/authStore';
 
 const UserListPage: React.FC = () => {
@@ -16,12 +24,14 @@ const UserListPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'list' | 'form'>('list');
   const [filters, setFilters] = useState<UserFilterParams>({ search: '', rol: 'todos', estado: 'todos' });
   const [userToEdit, setUserToEdit] = useState<AuthUser | null>(null);
+  const [userToResetPassword, setUserToResetPassword] = useState<AuthUser | null>(null);
 
   const { data: apiUsers, isLoading } = useUsers(filters);
   const { mutate: createUser, isPending: isCreating } = useCreateUser();
   const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
   const { mutate: deleteUser } = useDeleteUser();
   const { mutate: toggleStatus } = useToggleUserStatus();
+  const { mutate: resetUserPassword, isPending: isResettingPassword } = useAdminResetUserPassword();
 
   // Consumir únicamente datos reales obtenidos desde la API / Base de datos
   const baseUsers = apiUsers || [];
@@ -96,6 +106,27 @@ const UserListPage: React.FC = () => {
   const handleToggleStatus = (user: AuthUser) => {
     if (!isAdmin) return;
     toggleStatus({ id: user.id, currentStatus: user.estado });
+  };
+
+  const handleOpenResetPassword = (user: AuthUser) => {
+    if (!isAdmin) return;
+    setUserToResetPassword(user);
+  };
+
+  const handleConfirmResetPassword = (password: string, passwordConfirmation: string) => {
+    if (!isAdmin || !userToResetPassword) return;
+    resetUserPassword(
+      {
+        id: userToResetPassword.id,
+        password,
+        password_confirmation: passwordConfirmation,
+      },
+      {
+        onSuccess: () => {
+          setUserToResetPassword(null);
+        },
+      },
+    );
   };
 
   return (
@@ -183,6 +214,7 @@ const UserListPage: React.FC = () => {
             isLoading={isLoading}
             canManage={isAdmin}
             onEdit={handleOpenEdit}
+            onResetPassword={isAdmin ? handleOpenResetPassword : undefined}
             onDelete={handleDelete}
             onToggleStatus={handleToggleStatus}
             onView={handleViewUser}
@@ -200,6 +232,15 @@ const UserListPage: React.FC = () => {
           }}
           onSubmit={handleFormSubmit}
           isPending={isCreating || isUpdating}
+        />
+      )}
+      {/* MODAL: ADMIN RESET PASSWORD */}
+      {isAdmin && (
+        <ResetUserPasswordModal
+          user={userToResetPassword}
+          isPending={isResettingPassword}
+          onClose={() => setUserToResetPassword(null)}
+          onConfirm={handleConfirmResetPassword}
         />
       )}
     </section>

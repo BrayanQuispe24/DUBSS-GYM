@@ -8,7 +8,6 @@ import GymListings from '@/features/gyms/components/GymListings';
 import InteractiveMap from '@/features/gyms/components/InteractiveMap';
 import EcosystemRoles from '../components/EcosystemRoles';
 import PricingPlans from '../components/PricingPlans';
-import CtaBanner from '../components/CtaBanner';
 import BookingModal from '@/features/booking/components/BookingModal';
 
 const LandingPage: React.FC = () => {
@@ -22,7 +21,6 @@ const LandingPage: React.FC = () => {
       <InteractiveMap />
       <EcosystemRoles />
       <PricingPlans />
-      <CtaBanner />
       <BookingModal />
     </>
   );

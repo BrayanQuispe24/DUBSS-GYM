@@ -1,5 +1,5 @@
 // src/features/auth/components/LoginForm.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -7,6 +7,7 @@ import { useLogin } from '../hooks/useAuth';
 import { Link } from 'react-router-dom';
 import { FaCircleExclamation, FaUser, FaLock, FaSpinner, FaRightToBracket, FaUserPlus } from 'react-icons/fa6';
 import type { LoginCredentials } from '../types/auth.types';
+import VerifyEmailOtpModal from './VerifyEmailOtpModal';
 
 const loginSchema = z.object({
   identifier: z.string().min(3, 'Ingrese su correo electrónico o Registro Universitario (R.U.)'),
@@ -16,6 +17,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 const LoginForm: React.FC = () => {
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const { mutate: login, isPending, error } = useLogin();
 
   const {
@@ -35,7 +37,16 @@ const LoginForm: React.FC = () => {
       identifier: data.identifier ?? '',
       password: data.password ?? '',
     };
-    login(credentials);
+    login(credentials, {
+      onError: (err: unknown) => {
+        const responseData = (
+          err as { response?: { data?: { code?: string; email?: string } } }
+        )?.response?.data;
+        if (responseData?.code === 'EMAIL_NOT_VERIFIED') {
+          setPendingVerificationEmail(responseData.email || credentials.identifier.trim().toLowerCase());
+        }
+      },
+    });
   };
 
   const errorMessage = error
@@ -44,6 +55,7 @@ const LoginForm: React.FC = () => {
     : null;
 
   return (
+    <>
     <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {errorMessage && (
         <div style={{
@@ -139,9 +151,9 @@ const LoginForm: React.FC = () => {
           <input type="checkbox" style={{ accentColor: '#CC1F1F' }} />
           Recordar sesión
         </label>
-        <a href="#forgot" onClick={(e) => { e.preventDefault(); alert('Por favor contacte a Soporte Técnico D.U.B.S.'); }} style={{ color: '#F87171', fontWeight: 600, textDecoration: 'none' }}>
+        <Link to="/forgot-password" style={{ color: '#F87171', fontWeight: 600, textDecoration: 'none' }}>
           ¿Olvidó su contraseña?
-        </a>
+        </Link>
       </div>
 
       <button
@@ -205,6 +217,14 @@ const LoginForm: React.FC = () => {
         </Link>
       </div>
     </form>
+
+    <VerifyEmailOtpModal
+      isOpen={Boolean(pendingVerificationEmail)}
+      email={pendingVerificationEmail ?? ''}
+      expiresInMinutes={15}
+      onClose={() => setPendingVerificationEmail(null)}
+    />
+    </>
   );
 };
 

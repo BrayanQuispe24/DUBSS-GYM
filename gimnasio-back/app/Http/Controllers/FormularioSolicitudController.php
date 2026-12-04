@@ -27,8 +27,8 @@ class FormularioSolicitudController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('view', FormularioSolicitud::class);
         $formulario = FormularioSolicitud::with(['disciplina', 'disciplinaHorario.horario', 'usuario', 'boletasPago'])->findOrFail($id);
+        Gate::authorize('view', $formulario);
 
         return response()->json([
             'message' => 'Detalle del formulario de solicitud obtenido exitosamente',
@@ -39,6 +39,15 @@ class FormularioSolicitudController extends Controller
     public function store(CreateFormularioSolicitudRequest $request, CreateFormularioSolicitudAction $action): JsonResponse
     {
         Gate::authorize('create', FormularioSolicitud::class);
+
+        $authUser = $request->user();
+        if (! in_array($authUser->getRolNombre(), ['administrador', 'recepcionista'], true)
+            && (int) $request->validated('id_usuario') !== (int) $authUser->id) {
+            return response()->json([
+                'message' => 'Solo puedes registrar solicitudes de inscripción para tu propia cuenta.',
+            ], 403);
+        }
+
         $dto = CreateFormularioSolicitudDTO::fromRequest($request);
         $formulario = $action->execute($dto);
 

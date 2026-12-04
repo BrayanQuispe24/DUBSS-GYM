@@ -9,10 +9,12 @@ use App\Actions\Usuario\UpdateEstadoUsuario;
 use App\DTOs\Usuario\CreateUsuarioDTO;
 use App\DTOs\Usuario\UpdateUsuarioDTO;
 use App\DTOs\Usuario\UpdateEstadoUsuarioDTO;
+use App\Http\Requests\Usuario\AdminResetPasswordRequest;
 use App\Http\Requests\Usuario\CreateUserRequest;
 use App\Http\Requests\Usuario\UpdateUsuarioRequest;
 use App\Http\Requests\Usuario\UpdateEstadoUsuarioRequest;
 use App\Models\Usuario;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -78,5 +80,26 @@ class UsuarioController extends Controller
             'message' => 'Estado del usuario actualizado exitosamente',
             'data' => $usuario,
         ]);
+    }
+
+    public function resetPassword(
+        int $id,
+        AdminResetPasswordRequest $request,
+        PasswordResetService $passwordResetService
+    ): JsonResponse {
+        $targetUser = Usuario::with('rol')->findOrFail($id);
+        Gate::authorize('resetPassword', $targetUser);
+
+        $usuario = $passwordResetService->adminResetPassword(
+            $request->user(),
+            $targetUser,
+            $request->validated('password'),
+            $request
+        );
+
+        return response()->json([
+            'message' => 'Contraseña restablecida exitosamente por el Administrador.',
+            'data' => $usuario,
+        ], 200);
     }
 }

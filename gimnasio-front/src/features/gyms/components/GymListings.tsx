@@ -6,15 +6,33 @@ import GymCard from './GymCard';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import type { GymServiceItem } from '@/types';
 
-const CARD_WIDTH = 420;
 const GAP = 24; // 1.5rem gap
-const STEP = CARD_WIDTH + GAP;
 const TRANSITION_DURATION = 1400; // 1.4 seconds for ultra-smooth slow movement
 const AUTO_SLIDE_INTERVAL = 4800; // 4.8 seconds rest between slides
+
+function getResponsiveCardWidth(): number {
+  if (typeof window === 'undefined') return 420;
+  if (window.innerWidth < 640) {
+    return Math.max(260, Math.min(320, window.innerWidth - 40));
+  }
+  if (window.innerWidth < 1024) {
+    return 350;
+  }
+  return 420;
+}
 
 const GymListings: React.FC = () => {
   const { activeCategory } = useGymFilterStore();
   const { data: initialServices, isLoading } = useGymServices(activeCategory);
+
+  const [cardWidth, setCardWidth] = useState<number>(() => getResponsiveCardWidth());
+  const step = cardWidth + GAP;
+
+  useEffect(() => {
+    const handleResize = () => setCardWidth(getResponsiveCardWidth());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const [items, setItems] = useState<GymServiceItem[]>([]);
   const [offset, setOffset] = useState<number>(0);
@@ -31,12 +49,12 @@ const GymListings: React.FC = () => {
     setIsAnimating(false);
   }
 
-  // Queue Next: Smooth slow slide left (-STEP), then move first item to end of queue
+  // Queue Next: Smooth slow slide left (-step), then move first item to end of queue
   const handleNext = useCallback(() => {
     if (isAnimating || items.length <= 1) return;
     setIsAnimating(true);
     setWithTransition(true);
-    setOffset(-STEP);
+    setOffset(-step);
 
     setTimeout(() => {
       setWithTransition(false);
@@ -48,9 +66,9 @@ const GymListings: React.FC = () => {
       setOffset(0);
       setIsAnimating(false);
     }, TRANSITION_DURATION);
-  }, [isAnimating, items.length]);
+  }, [isAnimating, items.length, step]);
 
-  // Queue Prev: Move last item to front instantly at -STEP, then smooth slow slide right to 0
+  // Queue Prev: Move last item to front instantly at -step, then smooth slow slide right to 0
   const handlePrev = useCallback(() => {
     if (isAnimating || items.length <= 1) return;
     setIsAnimating(true);
@@ -62,7 +80,7 @@ const GymListings: React.FC = () => {
       const rest = prev.slice(0, prev.length - 1);
       return [last, ...rest];
     });
-    setOffset(-STEP);
+    setOffset(-step);
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -73,7 +91,7 @@ const GymListings: React.FC = () => {
         }, TRANSITION_DURATION);
       });
     });
-  }, [isAnimating, items.length]);
+  }, [isAnimating, items.length, step]);
 
   // Auto-slide effect every 4.8 seconds when not hovered
   useEffect(() => {
@@ -187,9 +205,9 @@ const GymListings: React.FC = () => {
                 <div
                   key={service.id}
                   style={{
-                    flex: `0 0 ${CARD_WIDTH}px`,
-                    width: `${CARD_WIDTH}px`,
-                    maxWidth: '88vw',
+                    flex: `0 0 ${cardWidth}px`,
+                    width: `${cardWidth}px`,
+                    maxWidth: '100%',
                     display: 'flex',
                     flexDirection: 'column',
                   }}

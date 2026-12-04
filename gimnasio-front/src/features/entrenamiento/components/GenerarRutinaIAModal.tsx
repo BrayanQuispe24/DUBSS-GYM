@@ -39,7 +39,7 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
   const canManage = ['administrador', 'instructor'].includes(user?.rol || '');
 
   const [usuarios, setUsuarios] = useState<{ id: number; nombre: string; apellido: string }[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState<number | undefined>(user?.id);
+  const [selectedUserId, setSelectedUserId] = useState<number | undefined>(undefined);
 
   const { data: perfilExistente } = usePerfilEntrenamiento(selectedUserId);
   const savePerfilMutation = useSavePerfilEntrenamiento();
@@ -59,15 +59,23 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
 
   useEffect(() => {
     if (canManage && isOpen) {
-      api.get('/usuarios')
+      api.get('/usuarios', { params: { rol: 'cliente' } })
         .then((res) => {
-          const list = res.data.data || res.data || [];
+          const list = (res.data.data || res.data || []).filter((u: any) => {
+            const rolNombre = (u.rol?.nombre || u.tipo_usuario || 'cliente').toLowerCase();
+            return rolNombre === 'cliente';
+          });
           setUsuarios(list);
-          if (list.length > 0 && (!selectedUserId || selectedUserId === user?.id)) {
-            setSelectedUserId(list[0].id);
+          if (list.length > 0) {
+            setSelectedUserId((prev) => (prev && list.some((u: any) => u.id === prev) ? prev : list[0].id));
+          } else {
+            setSelectedUserId(undefined);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          setUsuarios([]);
+          setSelectedUserId(undefined);
+        });
     }
   }, [canManage, isOpen]);
 
@@ -84,7 +92,7 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
     }
   }, [perfilExistente]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !canManage) return null;
 
   const toggleEquipamiento = (item: string) => {
     setEquipamiento((prev) =>
@@ -107,6 +115,7 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
 
   const handleGenerar = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManage || !selectedUserId) return;
 
     // 1. Guardar o actualizar perfil primero
     await savePerfilMutation.mutateAsync({
@@ -221,15 +230,16 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
           >
             {!resultadoGenerado ? (
               <form onSubmit={handleGenerar} id="form-sistema-experto" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                {/* Selector de Atleta para Administradores / Instructores */}
-                {canManage && usuarios.length > 0 && (
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem' }}>
-                      Atleta / Socio Destinatario *
-                    </label>
+                {/* Selector de Cliente para Administradores / Instructores */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.35rem' }}>
+                    Cliente Destinatario *
+                  </label>
+                  {usuarios.length > 0 ? (
                     <select
                       value={selectedUserId || ''}
-                      onChange={(e) => setSelectedUserId(Number(e.target.value))}
+                      onChange={(e) => setSelectedUserId(e.target.value ? Number(e.target.value) : undefined)}
+                      required
                       style={{
                         width: '100%',
                         padding: '0.45rem 0.65rem',
@@ -248,8 +258,22 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
                         </option>
                       ))}
                     </select>
-                  </div>
-                )}
+                  ) : (
+                    <div
+                      style={{
+                        padding: '0.55rem 0.75rem',
+                        borderRadius: '4px',
+                        border: '1px solid rgba(220, 38, 38, 0.35)',
+                        backgroundColor: 'var(--color-danger-bg)',
+                        color: 'var(--color-danger-text)',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      No hay clientes disponibles para asignar un plan de entrenamiento.
+                    </div>
+                  )}
+                </div>
 
                 {/* 1. Objetivo & Nivel */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
@@ -633,7 +657,7 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
                 <button
                   type="submit"
                   form="form-sistema-experto"
-                  disabled={generarRutinaMutation.isPending || savePerfilMutation.isPending}
+                  disabled={!selectedUserId || generarRutinaMutation.isPending || savePerfilMutation.isPending}
                   style={{
                     padding: '0.45rem 1.25rem',
                     backgroundColor: 'var(--color-primary)',
@@ -642,8 +666,8 @@ export const GenerarRutinaIAModal: React.FC<GenerarRutinaIAModalProps> = ({ isOp
                     borderRadius: '4px',
                     fontWeight: 700,
                     fontSize: '0.80rem',
-                    cursor: generarRutinaMutation.isPending || savePerfilMutation.isPending ? 'not-allowed' : 'pointer',
-                    opacity: generarRutinaMutation.isPending || savePerfilMutation.isPending ? 0.7 : 1,
+                    cursor: !selectedUserId || generarRutinaMutation.isPending || savePerfilMutation.isPending ? 'not-allowed' : 'pointer',
+                    opacity: !selectedUserId || generarRutinaMutation.isPending || savePerfilMutation.isPending ? 0.7 : 1,
                     boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
                     transition: 'all 0.15s ease',
                   }}

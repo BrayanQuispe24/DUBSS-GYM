@@ -12,6 +12,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaEye,
+  FaKey,
 } from 'react-icons/fa6';
 import type { AuthUser } from '@/store/authStore';
 
@@ -20,6 +21,7 @@ interface UserTableProps {
   isLoading: boolean;
   canManage?: boolean;
   onEdit: (user: AuthUser) => void;
+  onResetPassword?: (user: AuthUser) => void;
   onDelete: (id: number) => void;
   onToggleStatus: (user: AuthUser) => void;
   onView: (user: AuthUser) => void;
@@ -30,6 +32,7 @@ const UserTable: React.FC<UserTableProps> = ({
   isLoading,
   canManage = true,
   onEdit,
+  onResetPassword,
   onDelete,
   onToggleStatus,
   onView,
@@ -185,6 +188,15 @@ const UserTable: React.FC<UserTableProps> = ({
                         >
                           <FaPenToSquare />
                         </button>
+                        {onResetPassword && (
+                          <button
+                            className="action-btn"
+                            onClick={() => onResetPassword(u)}
+                            title="Restablecer contraseña"
+                          >
+                            <FaKey />
+                          </button>
+                        )}
                         <button
                           className="action-btn"
                           onClick={() => onToggleStatus(u)}

@@ -745,10 +745,12 @@ const EjerciciosTab: React.FC = () => {
         onClose={() => setDeletingEjercicio(null)}
       />
       {/* MODALES MÓDULO IA */}
-      <GenerarRutinaIAModal
-        isOpen={isIAModalOpen}
-        onClose={() => setIsIAModalOpen(false)}
-      />
+      {canManage && (
+        <GenerarRutinaIAModal
+          isOpen={isIAModalOpen}
+          onClose={() => setIsIAModalOpen(false)}
+        />
+      )}
 
       <AnalisisCorporalModal
         isOpen={isAnalisisModalOpen}

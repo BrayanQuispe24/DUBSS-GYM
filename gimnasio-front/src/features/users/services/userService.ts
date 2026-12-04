@@ -97,4 +97,16 @@ export const userService = {
     const normalized = normalizeUser((response.data as { data?: unknown })?.data || response.data);
     return normalized || { id, name: 'Usuario', email: '', rol: 'cliente', estado: nextStatus };
   },
+
+  resetUserPassword: async (
+    id: number,
+    password: string,
+    password_confirmation: string,
+  ): Promise<{ message: string }> => {
+    const response = await api.patch<{ message: string }>(`/usuarios/${id}/reset-password`, {
+      password,
+      password_confirmation,
+    });
+    return response.data;
+  },
 };

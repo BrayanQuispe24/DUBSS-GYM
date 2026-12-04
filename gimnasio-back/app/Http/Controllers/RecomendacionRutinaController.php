@@ -7,6 +7,7 @@ use App\Models\PlanEntrenamiento;
 use App\Models\PlanEntrenamientoRutina;
 use App\Models\Rutina;
 use App\Models\RutinaEjercicio;
+use App\Models\Usuario;
 use App\Services\IAServiceClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,11 +19,24 @@ class RecomendacionRutinaController extends Controller
     public function generarRutina(Request $request, IAServiceClient $iaClient): JsonResponse
     {
         $usuarioAuth = $request->user();
-        $idTargetUsuario = (int) $request->input('id_usuario', $usuarioAuth->id);
 
-        // Si es otro usuario, validar que el solicitante sea admin o instructor
-        if ($idTargetUsuario !== (int) $usuarioAuth->id && ! $usuarioAuth->puedeGestionarEntrenamiento()) {
-            return response()->json(['message' => 'No autorizado para asignar rutinas a otros usuarios.'], 403);
+        if (! $usuarioAuth->puedeGestionarEntrenamiento()) {
+            return response()->json([
+                'message' => 'Solo instructores o administradores pueden generar planes de entrenamiento con el Sistema Experto IA.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'id_usuario' => 'required|integer|exists:usuarios,id',
+        ]);
+
+        $idTargetUsuario = (int) $validated['id_usuario'];
+        $targetUsuario = Usuario::with('rol')->findOrFail($idTargetUsuario);
+
+        if ($targetUsuario->getRolNombre() !== 'cliente') {
+            return response()->json([
+                'message' => 'El plan de entrenamiento generado por IA solo puede asignarse a un usuario con rol cliente.',
+            ], 422);
         }
 
         // 1. Obtener o validar perfil del usuario objetivo

@@ -34,6 +34,7 @@ class TelegramVinculacionTest extends TestCase
             'nombre' => $nombre,
             'apellido' => 'Vargas',
             'email' => strtolower($nombre) . rand(100, 999) . '@uagrm.edu.bo',
+            'email_verified_at' => now(),
             'tipo_usuario' => 'estudiante',
             'estado' => true,
             'password' => Hash::make('password123'),

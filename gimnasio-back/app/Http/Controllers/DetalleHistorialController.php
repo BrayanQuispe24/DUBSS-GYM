@@ -10,6 +10,7 @@ use App\DTOs\Historial\UpdateDetalleHistorialDTO;
 use App\Http\Requests\Historial\CreateDetalleHistorialRequest;
 use App\Http\Requests\Historial\UpdateDetalleHistorialRequest;
 use App\Models\DetalleHistorial;
+use App\Models\Historial;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -19,6 +20,14 @@ class DetalleHistorialController extends Controller
     {
         Gate::authorize('create', DetalleHistorial::class);
         $dto = CreateDetalleHistorialDTO::fromRequest($request);
+
+        $historial = Historial::findOrFail($dto->id_historial);
+        if ((int) $historial->id_usuario !== (int) $request->user()->id) {
+            return response()->json([
+                'message' => 'Solo puedes registrar detalles en tu propio historial clínico.',
+            ], 403);
+        }
+
         $detalle = $action->execute($dto);
         return response()->json([
             'message' => 'Detalle de historial creado exitosamente',

@@ -29,9 +29,10 @@ class AuthTest extends TestCase
         $response = $this->postJson('/api/register', [
             'nombre' => 'Juan',
             'apellido' => 'Pérez',
-            'email' => 'juan@example.com',
+            'email' => 'juan@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'acepta_terminos' => true,
             'rol' => 'Cliente',
         ]);
 
@@ -39,12 +40,14 @@ class AuthTest extends TestCase
             ->assertJsonStructure([
                 'message',
                 'user' => ['id', 'nombre', 'apellido', 'email'],
-                'access_token',
-                'token_type',
-            ]);
+                'email',
+                'requires_email_verification',
+                'expires_in_minutes',
+            ])
+            ->assertJsonMissing(['access_token']);
 
         $this->assertDatabaseHas('usuarios', [
-            'email' => 'juan@example.com',
+            'email' => 'juan@gmail.com',
         ]);
     }
 
@@ -77,6 +80,7 @@ class AuthTest extends TestCase
             'nombre' => 'Juan',
             'apellido' => 'Pérez',
             'email' => 'juan@example.com',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $this->rol->id,
         ]);
@@ -172,9 +176,10 @@ class AuthTest extends TestCase
         $response = $this->postJson('/api/register', [
             'nombre' => 'Nuevo',
             'apellido' => 'Admin',
-            'email' => 'admin_nuevo@example.com',
+            'email' => 'admin_nuevo@gmail.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'acepta_terminos' => true,
             'rol' => 'Administrador',
         ]);
 
@@ -189,7 +194,8 @@ class AuthTest extends TestCase
         $adminUser = Usuario::create([
             'nombre' => 'Admin',
             'apellido' => 'Principal',
-            'email' => 'admin_principal@example.com',
+            'email' => 'admin_principal@gmail.com',
+            'email_verified_at' => now(),
             'password' => Hash::make('password123'),
             'id_rol' => $rolAdmin->id,
         ]);
@@ -200,9 +206,10 @@ class AuthTest extends TestCase
             ->postJson('/api/register', [
                 'nombre' => 'Recep',
                 'apellido' => 'Uno',
-                'email' => 'recep@example.com',
+                'email' => 'recep@gmail.com',
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
+                'acepta_terminos' => true,
                 'rol' => 'Recepcionista',
             ]);
 

@@ -9,6 +9,7 @@ export interface AuthUser {
   nombre?: string;
   apellido?: string;
   email: string;
+  email_verified_at?: string | null;
   rol: UserRole;
   registro_universitario?: string;
   ci?: string;
@@ -86,6 +87,7 @@ export const normalizeUser = (rawUser: unknown): AuthUser | null => {
     nombre: nombre || rawName.split(' ')[0],
     apellido: apellido || rawName.split(' ').slice(1).join(' '),
     email: typeof raw.email === 'string' ? raw.email : '',
+    email_verified_at: typeof raw.email_verified_at === 'string' ? raw.email_verified_at : null,
     rol: normalizedRole,
     registro_universitario: String(raw.registro_universitario || raw.codigo || ''),
     ci: String(raw.ci || ''),

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaDumbbell, FaShieldHalved, FaBolt, FaCircleCheck } from 'react-icons/fa6';
+import ChristmasOverlay from '@/components/common/ChristmasOverlay';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -32,6 +33,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({
       position: 'relative',
       overflow: 'hidden',
     }}>
+      <ChristmasOverlay />
       {/* Decorative dynamic ambient background elements */}
       <div style={{
         position: 'absolute',

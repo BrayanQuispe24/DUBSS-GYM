@@ -84,3 +84,33 @@ export const useToggleUserStatus = () => {
     },
   });
 };
+
+export const useAdminResetUserPassword = () => {
+  return useMutation({
+    mutationFn: ({
+      id,
+      password,
+      password_confirmation,
+    }: {
+      id: number;
+      password: string;
+      password_confirmation: string;
+    }) => userService.resetUserPassword(id, password, password_confirmation),
+    onSuccess: (data) => {
+      showToast.success(
+        data.message || 'Contraseña restablecida exitosamente.',
+        'Seguridad de Cuenta',
+      );
+    },
+    onError: (error: unknown) => {
+      const err = error as {
+        response?: { data?: { message?: string; errors?: { password?: string[] } } };
+      };
+      const msg =
+        err?.response?.data?.errors?.password?.[0] ||
+        err?.response?.data?.message ||
+        'No se pudo restablecer la contraseña.';
+      showToast.error(msg, 'Error al Restablecer');
+    },
+  });
+};

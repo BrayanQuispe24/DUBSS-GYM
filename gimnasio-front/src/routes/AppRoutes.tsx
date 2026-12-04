@@ -5,6 +5,7 @@ import MainLayout from '@/layouts/MainLayout';
 import LandingPage from '@/features/landing/pages/LandingPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
+import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import DashboardPage from '@/features/dashboard/pages/DashboardPage';
 import UserListPage from '@/features/users/pages/UserListPage';
@@ -39,6 +40,7 @@ const AppRoutes: React.FC = () => {
       {/* Auth Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
       {/* Protected Dashboard Routes */}
       <Route element={<ProtectedRoute />}>

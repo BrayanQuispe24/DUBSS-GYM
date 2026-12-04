@@ -21,6 +21,7 @@ class CreateUsuarioAction
             'nombre' => $dto->nombre,
             'apellido' => $dto->apellido,
             'email' => $dto->email,
+            'email_verified_at' => now(),
             'password' => Hash::make($dto->password),
             'id_rol' => $rol->id,
             'codigo' => $dto->codigo,

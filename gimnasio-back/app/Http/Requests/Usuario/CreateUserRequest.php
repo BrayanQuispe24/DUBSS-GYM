@@ -15,6 +15,15 @@ class CreateUserRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('email') && is_string($this->input('email'))) {
+            $this->merge([
+                'email' => mb_strtolower(trim($this->input('email')), 'UTF-8'),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

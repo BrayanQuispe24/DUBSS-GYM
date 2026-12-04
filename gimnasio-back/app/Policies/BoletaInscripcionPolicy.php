@@ -34,17 +34,13 @@ class BoletaInscripcionPolicy
         return $this->canView($user);
     }
 
-    public function view(Usuario $user, ?BoletaInscripcion $boleta = null): bool
+    public function view(Usuario $user, BoletaInscripcion $boleta): bool
     {
         if ($this->isStaff($user)) {
             return true;
         }
 
-        if ($boleta === null) {
-            return $this->canView($user);
-        }
-
-        return (int) $boleta->id_usuario === (int) $user->id;
+        return $this->canView($user) && (int) $boleta->id_usuario === (int) $user->id;
     }
 
     public function create(Usuario $user): bool

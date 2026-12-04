@@ -76,4 +76,12 @@ class UsuarioPolicy
     {
         return strcasecmp($authUser->rol?->nombre ?? '', 'Administrador') === 0;
     }
+
+    /**
+     * Permite restablecer la contraseña de un usuario desde la plataforma únicamente si es Administrador.
+     */
+    public function resetPassword(Usuario $authUser, Usuario $targetUser): bool
+    {
+        return strcasecmp($authUser->rol?->nombre ?? '', 'Administrador') === 0;
+    }
 }

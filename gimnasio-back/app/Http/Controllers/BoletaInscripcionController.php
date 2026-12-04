@@ -28,8 +28,8 @@ class BoletaInscripcionController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('view', BoletaInscripcion::class);
         $boleta = BoletaInscripcion::with(['usuario', 'tarifa', 'registrosEntradaSalida'])->findOrFail($id);
+        Gate::authorize('view', $boleta);
 
         return response()->json([
             'message' => 'Detalle de la boleta de inscripción obtenido exitosamente',
@@ -39,7 +39,8 @@ class BoletaInscripcionController extends Controller
 
     public function generarQR(int $id, GenerarQRCodeBoletaInscripcionAction $action): JsonResponse
     {
-        Gate::authorize('view', BoletaInscripcion::class);
+        $boleta = BoletaInscripcion::findOrFail($id);
+        Gate::authorize('view', $boleta);
         $qrData = $action->execute($id);
 
         return response()->json([

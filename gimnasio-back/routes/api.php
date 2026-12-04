@@ -49,6 +49,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/public/landing', [PublicLandingController::class, 'index']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/email/verify-otp', [AuthController::class, 'verifyEmailOtp'])->middleware('throttle:10,1');
+Route::post('/email/resend-otp', [AuthController::class, 'resendEmailOtp'])->middleware('throttle:3,1');
+Route::post('/password/forgot', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,1');
+Route::post('/password/verify-code', [AuthController::class, 'verifyPasswordResetCode'])->middleware('throttle:10,1');
+Route::post('/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
 // Endpoints de integración para n8n / Bot de Notificaciones (Soportan X-API-KEY o Sanctum)
 Route::get('/boletas-inscripcion/vencimientos', [BoletaInscripcionController::class, 'vencimientos']);
@@ -61,6 +66,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Autenticación & Perfil
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::middleware('verified.api')->group(function () {
 
     // Integración con Telegram para Clientes
     Route::prefix('cliente/telegram')->group(function () {
@@ -75,6 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/usuarios', [UsuarioController::class, 'store']);
     Route::put('/usuarios', [UsuarioController::class, 'update']);
     Route::patch('/usuarios/estado', [UsuarioController::class, 'updateEstado']);
+    Route::patch('/usuarios/{id}/reset-password', [UsuarioController::class, 'resetPassword']);
 
     // Módulo 1: Seguridad (Roles & Permisos)
     Route::get('/roles', [RolController::class, 'index']);
@@ -184,5 +192,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/aforo-tiempo-real', [BiDashboardController::class, 'aforoTiempoReal']);
         Route::get('/movimientos', [BiDashboardController::class, 'movimientos']);
         Route::get('/exportar-datos', [BiDashboardController::class, 'exportarDatos']);
+    });
     });
 });

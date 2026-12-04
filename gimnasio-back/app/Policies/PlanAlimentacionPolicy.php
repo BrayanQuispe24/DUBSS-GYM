@@ -2,15 +2,17 @@
 
 namespace App\Policies;
 
+use App\Models\PlanAlimentacion;
 use App\Models\Usuario;
 
 class PlanAlimentacionPolicy
 {
     private function canManage(Usuario $user): bool
     {
-        $rol = mb_strtolower($user->rol->nombre ?? '');
+        $user->loadMissing('rol');
+        $rol = mb_strtolower($user->rol ? $user->rol->nombre : ($user->tipo_usuario ?? 'cliente'));
 
-        return in_array($rol, ['administrador', 'instructor']);
+        return in_array($rol, ['administrador', 'instructor'], true);
     }
 
     public function viewAny(Usuario $user): bool
@@ -21,12 +23,16 @@ class PlanAlimentacionPolicy
         return $rol !== 'recepcionista';
     }
 
-    public function view(Usuario $user): bool
+    public function view(Usuario $user, PlanAlimentacion $plan): bool
     {
         $user->loadMissing('rol');
         $rol = mb_strtolower($user->rol ? $user->rol->nombre : ($user->tipo_usuario ?? ''));
 
-        return $rol !== 'recepcionista';
+        if ($rol === 'recepcionista') {
+            return false;
+        }
+
+        return $this->canManage($user) || (int) $plan->id_usuario === (int) $user->id;
     }
 
     public function create(Usuario $user): bool
