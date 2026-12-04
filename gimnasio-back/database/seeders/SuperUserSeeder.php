@@ -21,7 +21,7 @@ class SuperUserSeeder extends Seeder
         );
         //crear el usuario superusuario si no existe
         Usuario::firstOrCreate(
-            ['email' => 'admin@admin.com'],
+            ['email' => 'brayansabinoquispearce2021@gmail.com'],
             [
                 'codigo' => '123456789',
                 'nombre' => 'Super',

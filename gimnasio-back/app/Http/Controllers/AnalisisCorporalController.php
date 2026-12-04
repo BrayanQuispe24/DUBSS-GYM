@@ -40,6 +40,19 @@ class AnalisisCorporalController extends Controller
             'foto_frontal' => 'required|image|max:10240',
             'foto_perfil' => 'required|image|max:10240',
             'foto_espalda' => 'required|image|max:10240',
+        ], [
+            'foto_frontal.required' => 'La fotografía frontal es obligatoria.',
+            'foto_frontal.uploaded' => 'No se pudo subir la fotografía frontal (verifica que no supere el tamaño máximo permitido por el servidor).',
+            'foto_frontal.image' => 'La fotografía frontal debe ser una imagen válida (JPG, PNG o WebP).',
+            'foto_frontal.max' => 'La fotografía frontal no debe superar los 10 MB.',
+            'foto_perfil.required' => 'La fotografía de perfil es obligatoria.',
+            'foto_perfil.uploaded' => 'No se pudo subir la fotografía de perfil (verifica que no supere el tamaño máximo permitido por el servidor).',
+            'foto_perfil.image' => 'La fotografía de perfil debe ser una imagen válida (JPG, PNG o WebP).',
+            'foto_perfil.max' => 'La fotografía de perfil no debe superar los 10 MB.',
+            'foto_espalda.required' => 'La fotografía posterior es obligatoria.',
+            'foto_espalda.uploaded' => 'No se pudo subir la fotografía posterior (verifica que no supere el tamaño máximo permitido por el servidor).',
+            'foto_espalda.image' => 'La fotografía posterior debe ser una imagen válida (JPG, PNG o WebP).',
+            'foto_espalda.max' => 'La fotografía posterior no debe superar los 10 MB.',
         ]);
 
         $usuario = $request->user();

@@ -159,23 +159,23 @@ const CodigoQRInscripcionModal: React.FC<CodigoQRInscripcionModalProps> = ({
       <div
         style={{
           backgroundColor: 'var(--color-surface)',
-          borderRadius: '16px',
+          borderRadius: '4px',
           width: '100%',
           maxWidth: '460px',
           overflow: 'hidden',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4)',
-          border: '1px solid var(--color-border)',
+          boxShadow: '0 20px 45px rgba(0, 0, 0, 0.35)',
+          border: '1px solid var(--color-border-strong)',
           display: 'flex',
           flexDirection: 'column',
         }}
       >
-        {/* HEADER BAR */}
+        {/* ENTERPRISE HEADER BAR */}
         <div
           className="no-print-qr"
           style={{
-            background: 'linear-gradient(135deg, #990000 0%, #570000 100%)',
-            color: '#FFFFFF',
-            padding: '1.2rem 1.5rem',
+            backgroundColor: 'var(--color-surface-muted)',
+            borderBottom: '1px solid var(--color-border)',
+            padding: '0.85rem 1.25rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -184,39 +184,44 @@ const CodigoQRInscripcionModal: React.FC<CodigoQRInscripcionModalProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <div
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.15)',
+                width: '34px',
+                height: '34px',
+                borderRadius: '4px',
+                backgroundColor: 'var(--color-primary-soft)',
+                border: '1px solid var(--color-border)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '1.2rem',
-                color: '#FCA5A5',
+                fontSize: '1.05rem',
+                color: 'var(--color-primary-text)',
               }}
             >
               <FaQrcode />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Pase Digital de Ingreso QR</h3>
-              <div style={{ fontSize: '0.75rem', color: '#FCA5A5' }}>Gimnasio UAGRM - DUBSS</div>
+              <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: 'var(--color-text-primary)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                Pase Digital de Ingreso QR
+              </h3>
+              <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)' }}>Gimnasio UAGRM - DUBSS</div>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Cerrar modal"
             style={{
-              background: 'rgba(255, 255, 255, 0.15)',
-              border: 'none',
-              color: '#FFF',
-              borderRadius: '50%',
-              width: '32px',
-              height: '32px',
+              backgroundColor: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-text-muted)',
+              borderRadius: '4px',
+              width: '30px',
+              height: '30px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              fontSize: '1rem',
+              fontSize: '0.95rem',
             }}
           >
             <FaXmark />

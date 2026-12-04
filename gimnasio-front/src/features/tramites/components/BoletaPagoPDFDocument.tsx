@@ -193,12 +193,57 @@ interface BoletaPagoPDFDocumentProps {
   pago: any;
 }
 
+const numeroALetrasEntero = (num: number): string => {
+  const n = Math.floor(Math.abs(num));
+  if (n === 0) return 'Cero';
+  const unidades = ['', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve'];
+  const especiales: Record<number, string> = {
+    10: 'Diez', 11: 'Once', 12: 'Doce', 13: 'Trece', 14: 'Catorce', 15: 'Quince',
+    16: 'Dieciséis', 17: 'Diecisiete', 18: 'Dieciocho', 19: 'Diecinueve', 20: 'Veinte',
+  };
+  const decenas = ['', '', 'Veinti', 'Treinta', 'Cuarenta', 'Cincuenta', 'Sesenta', 'Setenta', 'Ochenta', 'Noventa'];
+  const centenas = ['', 'Ciento', 'Doscientos', 'Trescientos', 'Cuatrocientos', 'Quinientos', 'Seiscientos', 'Setecientos', 'Ochocientos', 'Novecientos'];
+
+  const convertirMenor1000 = (val: number): string => {
+    if (val === 0) return '';
+    if (val === 100) return 'Cien';
+    if (val < 10) return unidades[val];
+    if (val <= 20) return especiales[val];
+    if (val < 30) return `Veinti${unidades[val - 20].toLowerCase()}`;
+    if (val < 100) {
+      const d = Math.floor(val / 10);
+      const u = val % 10;
+      return u === 0 ? decenas[d] : `${decenas[d]} y ${unidades[u]}`;
+    }
+    const c = Math.floor(val / 100);
+    const resto = val % 100;
+    return resto === 0 ? centenas[c] : `${centenas[c]} ${convertirMenor1000(resto)}`;
+  };
+
+  if (n < 1000) return convertirMenor1000(n);
+  const miles = Math.floor(n / 1000);
+  const resto = n % 1000;
+  const milesStr = miles === 1 ? 'Mil' : `${convertirMenor1000(miles)} Mil`;
+  return resto === 0 ? milesStr : `${milesStr} ${convertirMenor1000(resto)}`;
+};
+
+const formatMontoLiteral = (monto: number): string => {
+  const entero = Math.floor(monto);
+  const centavos = Math.round((monto - entero) * 100);
+  const centavosStr = String(centavos).padStart(2, '0');
+  return `${numeroALetrasEntero(entero)} ${centavosStr}/100 Bolivianos`;
+};
+
 const BoletaPagoPDFDocument: React.FC<BoletaPagoPDFDocumentProps> = ({ pago }) => {
   const sol = pago?.formulario_solicitud || {};
   const user = sol?.usuario || pago?.usuario || {};
   const disc = sol?.disciplina || {};
   const dh = sol?.disciplina_horario || sol?.disciplinaHorario;
   const h = dh?.horario;
+
+  const montoNumero = Number(pago?.monto ?? 150);
+  const montoFormateado = Number.isFinite(montoNumero) ? montoNumero.toFixed(2) : '150.00';
+  const montoLiteral = formatMontoLiteral(Number.isFinite(montoNumero) ? montoNumero : 150);
 
   const formatTime = (t?: string) => (t ? String(t).slice(0, 5) : '');
   const horarioStr = h
@@ -290,15 +335,15 @@ const BoletaPagoPDFDocument: React.FC<BoletaPagoPDFDocumentProps> = ({ pago }) =
         {/* BOX DE MONTO TOTAL */}
         <View style={styles.montoBox}>
           <Text style={styles.montoTitle}>MONTO TOTAL A CANCELAR EN CAJA CAMPUS UAGRM</Text>
-          <Text style={styles.montoVal}>Bs. {Number(pago?.monto || 150).toFixed(2)}</Text>
-          <Text style={{ fontSize: 8.5, color: '#475569', marginTop: 2 }}>(Ciento Cincuenta 00/100 Bolivianos)</Text>
+          <Text style={styles.montoVal}>Bs. {montoFormateado}</Text>
+          <Text style={{ fontSize: 8.5, color: '#475569', marginTop: 2 }}>({montoLiteral})</Text>
         </View>
 
         {/* INSTRUCCIONES OFICIALES */}
         <View style={styles.instructionsBox}>
           <Text style={styles.instructionsTitle}>INSTRUCCIONES PARA EL SOCIO Y CAJA CAMPUS UAGRM:</Text>
           <Text style={styles.instructionItem}>1. Presentar esta Boleta de Pago u Orden de Depósito de manera presencial en las ventanillas de Caja Campus UAGRM.</Text>
-          <Text style={styles.instructionItem}>2. Realizar el depósito correspondiente de Bs. 150.00 y exigir la emisión de su comprobante de pago oficial de la UAGRM.</Text>
+          <Text style={styles.instructionItem}>2. Realizar el depósito correspondiente de Bs. {montoFormateado} y exigir la emisión de su comprobante de pago oficial de la UAGRM.</Text>
           <Text style={styles.instructionItem}>3. Presentar el comprobante físico timbrado en la Administración del Gimnasio Universitario D.U.B.S.S. para la activación del acceso y la entrega de su Boleta de Inscripción oficial.</Text>
         </View>
       </Page>

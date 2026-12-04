@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Camera, Upload, CheckCircle2, Info, X } from 'lucide-react';
 import { useAnalizarFotografias, useHistorialAnalisisCorporales } from '../hooks/useEntrenamiento';
 import type { AnalisisCorporal } from '../services/entrenamientoService';
+import { compressImageForPose } from '@/utils/imageCompression';
 
 interface AnalisisCorporalModalProps {
   isOpen: boolean;
@@ -23,21 +24,43 @@ export const AnalisisCorporalModal: React.FC<AnalisisCorporalModalProps> = ({
   const [previewEspalda, setPreviewEspalda] = useState<string | null>(null);
 
   const [resultadoActual, setResultadoActual] = useState<AnalisisCorporal | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const analizarMutation = useAnalizarFotografias();
   const { data: historialAnalisis, isLoading: loadingHistorial } = useHistorialAnalisisCorporales();
+
+  useEffect(() => {
+    return () => {
+      if (previewFrontal) URL.revokeObjectURL(previewFrontal);
+    };
+  }, [previewFrontal]);
+
+  useEffect(() => {
+    return () => {
+      if (previewPerfil) URL.revokeObjectURL(previewPerfil);
+    };
+  }, [previewPerfil]);
+
+  useEffect(() => {
+    return () => {
+      if (previewEspalda) URL.revokeObjectURL(previewEspalda);
+    };
+  }, [previewEspalda]);
 
   if (!isOpen) return null;
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     setFile: (file: File | null) => void,
-    setPreview: (url: string | null) => void
+    setPreview: React.Dispatch<React.SetStateAction<string | null>>
   ) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setFile(file);
-      setPreview(URL.createObjectURL(file));
+      setPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
     }
   };
 
@@ -45,15 +68,30 @@ export const AnalisisCorporalModal: React.FC<AnalisisCorporalModalProps> = ({
     e.preventDefault();
     if (!fotoFrontal || !fotoPerfil || !fotoEspalda) return;
 
-    const formData = new FormData();
-    formData.append('foto_frontal', fotoFrontal);
-    formData.append('foto_perfil', fotoPerfil);
-    formData.append('foto_espalda', fotoEspalda);
+    setIsCompressing(true);
+    try {
+      const [frontalOpt, perfilOpt, espaldaOpt] = await Promise.all([
+        compressImageForPose(fotoFrontal),
+        compressImageForPose(fotoPerfil),
+        compressImageForPose(fotoEspalda),
+      ]);
 
-    const res = await analizarMutation.mutateAsync(formData);
-    setResultadoActual(res);
-    if (onSelectAnalisis) onSelectAnalisis(res);
+      const formData = new FormData();
+      formData.append('foto_frontal', frontalOpt);
+      formData.append('foto_perfil', perfilOpt);
+      formData.append('foto_espalda', espaldaOpt);
+
+      setIsCompressing(false);
+      const res = await analizarMutation.mutateAsync(formData);
+      setResultadoActual(res);
+      if (onSelectAnalisis) onSelectAnalisis(res);
+    } catch {
+      setIsCompressing(false);
+      // El toast de error ya es gestionado en onError de useAnalizarFotografias
+    }
   };
+
+  const isProcessing = isCompressing || analizarMutation.isPending;
 
   return (
     <div
@@ -453,21 +491,25 @@ export const AnalisisCorporalModal: React.FC<AnalisisCorporalModalProps> = ({
           <button
             type="submit"
             form="form-analisis-corporal"
-            disabled={!fotoFrontal || !fotoPerfil || !fotoEspalda || analizarMutation.isPending}
+            disabled={!fotoFrontal || !fotoPerfil || !fotoEspalda || isProcessing}
             style={{
               padding: '0.45rem 1.25rem',
-              backgroundColor: !fotoFrontal || !fotoPerfil || !fotoEspalda || analizarMutation.isPending ? '#94A3B8' : 'var(--color-primary)',
+              backgroundColor: !fotoFrontal || !fotoPerfil || !fotoEspalda || isProcessing ? '#94A3B8' : 'var(--color-primary)',
               color: '#FFFFFF',
               border: 'none',
               borderRadius: '4px',
               fontWeight: 700,
               fontSize: '0.80rem',
-              cursor: !fotoFrontal || !fotoPerfil || !fotoEspalda || analizarMutation.isPending ? 'not-allowed' : 'pointer',
+              cursor: !fotoFrontal || !fotoPerfil || !fotoEspalda || isProcessing ? 'not-allowed' : 'pointer',
               boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
               transition: 'all 0.15s ease',
             }}
           >
-            {analizarMutation.isPending ? 'Procesando con MediaPipe...' : 'Procesar Análisis Postural'}
+            {isCompressing
+              ? 'Optimizando imágenes...'
+              : analizarMutation.isPending
+                ? 'Procesando con MediaPipe...'
+                : 'Procesar Análisis Postural'}
           </button>
         </div>
       </div>
